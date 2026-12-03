@@ -38,7 +38,19 @@ class Validator
      */
     public static function email(string $email): bool
     {
-        return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+        $length = preg_match_all('/./u', $email);
+
+        return $length !== false
+            && $length <= 255
+            && filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+    }
+
+    /** Comprova que el nom d'usuari no superi els 100 caràcters. */
+    public static function username(string $username): bool
+    {
+        $length = preg_match_all('/./u', $username);
+
+        return $length !== false && $length <= 100;
     }
 
     /**

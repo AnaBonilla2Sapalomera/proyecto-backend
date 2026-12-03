@@ -108,6 +108,52 @@ class UserModel
         return $stmt->fetch();
     }
 
+    /** Cerca les dades editables d'un usuari pel seu identificador. */
+    public function findById(int $userId): mixed
+    {
+        $stmt = $this->connection->prepare(
+            'SELECT id, username, email FROM users WHERE id = :id',
+        );
+        $stmt->execute(['id' => $userId]);
+
+        return $stmt->fetch();
+    }
+
+    /** Comprova si un altre usuari ja utilitza el nom o el correu indicats. */
+    public function existsForAnotherUser(
+        int $userId,
+        string $username,
+        string $email,
+    ): bool {
+        $stmt = $this->connection->prepare(
+            'SELECT id FROM users WHERE (username = :username OR email = :email) AND id <> :id',
+        );
+        $stmt->execute([
+            'username' => $username,
+            'email' => $email,
+            'id' => $userId,
+        ]);
+
+        return $stmt->fetch() !== false;
+    }
+
+    /** Desa el nom i el correu d'un usuari. */
+    public function updateProfile(
+        int $userId,
+        string $username,
+        string $email,
+    ): bool {
+        $stmt = $this->connection->prepare(
+            'UPDATE users SET username = :username, email = :email WHERE id = :id',
+        );
+
+        return $stmt->execute([
+            'username' => $username,
+            'email' => $email,
+            'id' => $userId,
+        ]);
+    }
+
     /**
      * Desa el token de recuperació i elimina els tokens anteriors.
      *

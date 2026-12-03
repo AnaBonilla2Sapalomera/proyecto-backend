@@ -8,6 +8,7 @@
     <a href="/">Inici</a>
     <?php if ($GLOBALS['session']->isLoggedIn()) { ?>
         <a href="/article/create">Crear article</a>
+        <a href="/profile/edit">Editar perfil</a>
         <form action="/logout" method="post">
             <button type="submit" class="link">Tancar sessió</button>
         </form>

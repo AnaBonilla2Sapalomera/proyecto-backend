@@ -9,6 +9,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use App\Controllers\ArticleController;
 use App\Controllers\AuthController;
 use App\Controllers\PasswordRecoveryController;
+use App\Controllers\ProfileController;
 use App\Core\Database;
 use App\Core\Session;
 use App\Models\ArticleModel;
@@ -35,18 +36,13 @@ $mailTransport = Transport::fromDsn($GLOBALS['cfg']['mail']['dsn']);
 $mailer = new Mailer($mailTransport);
 $emailService = new EmailService($mailer);
 
-$articleController = new ArticleController(
-    new ArticleModel($connection),
-    $session,
-);
-$authController = new AuthController(
-    new UserModel($connection),
-    $session,
-);
-$passwordRecoveryController = new PasswordRecoveryController(
-    new UserModel($connection),
-    $emailService,
-);
+$articleModel = new ArticleModel($connection);
+$userModel = new UserModel($connection);
+
+$articleController = new ArticleController($articleModel, $session);
+$authController = new AuthController($userModel, $session);
+$passwordRecoveryController = new PasswordRecoveryController($userModel, $emailService);
+$profileController = new ProfileController($userModel, $session);
 
 // para las vistas
 
@@ -145,6 +141,17 @@ switch ($path) {
             $passwordRecoveryController->showResetPassword();
         } elseif ($method === 'POST') {
             $passwordRecoveryController->resetPassword();
+        } else {
+            http_response_code(405);
+            exit('Method Not Allowed');
+        }
+        break;
+
+    case '/profile/edit':
+        if ($method === 'GET') {
+            $profileController->showEdit();
+        } elseif ($method === 'POST') {
+            $profileController->update();
         } else {
             http_response_code(405);
             exit('Method Not Allowed');

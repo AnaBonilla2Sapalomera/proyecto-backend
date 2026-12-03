@@ -58,6 +58,10 @@ button.link {
     color: red;
 }
 
+.form-notice {
+    color: darkgreen;
+}
+
 .form-button {
     background-color: royalblue;
     border: 1px solid transparent;
