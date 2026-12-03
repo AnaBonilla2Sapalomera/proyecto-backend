@@ -11,6 +11,81 @@ namespace App\Functions;
  */
 class Validator
 {
+    /** @return string|null missatge d'error o null si les dades són vàlides */
+    public static function registrationError(
+        string $username,
+        string $email,
+        string $password,
+        string $confirmPassword,
+    ): ?string {
+        if (!self::requiredFields([$username, $email, $password, $confirmPassword])) {
+            return 'Tots els camps són obligatoris.';
+        }
+        if (!self::username($username)) {
+            return 'El nom d’usuari no pot superar els 100 caràcters.';
+        }
+        if (!self::email($email)) {
+            return "L'adreça electrònica no és vàlida.";
+        }
+        if (!self::passwordConfirmation($password, $confirmPassword)) {
+            return 'Les contrasenyes no coincideixen.';
+        }
+        if (!self::passwordStrength($password)) {
+            return 'La contrasenya ha de tenir com a mínim 10 caràcters, lletres majúscules i minúscules, números i símbols.';
+        }
+
+        return null;
+    }
+
+    /** @return string|null missatge d'error o null si les dades són vàlides */
+    public static function loginError(string $email, string $password): ?string
+    {
+        if (!self::requiredFields([$email, $password])) {
+            return 'Tots els camps són obligatoris.';
+        }
+
+        return self::email($email) ? null : "L'adreça electrònica no és vàlida.";
+    }
+
+    /** @return string|null missatge d'error o null si les dades són vàlides */
+    public static function profileError(string $username, string $email): ?string
+    {
+        if (!self::requiredFields([$username, $email])) {
+            return 'El nom d’usuari i el correu són obligatoris.';
+        }
+        if (!self::username($username)) {
+            return 'El nom d’usuari no pot superar els 100 caràcters.';
+        }
+
+        return self::email($email) ? null : 'L’adreça electrònica no és vàlida.';
+    }
+
+    /** @return string|null missatge d'error o null si les dades són vàlides */
+    public static function resetPasswordError(
+        string $token,
+        string $password,
+        string $confirmPassword,
+    ): ?string {
+        if (!self::requiredFields([$token, $password, $confirmPassword])) {
+            return 'Tots els camps són obligatoris.';
+        }
+        if (!self::passwordConfirmation($password, $confirmPassword)) {
+            return 'Les contrasenyes no coincideixen.';
+        }
+
+        return self::passwordStrength($password)
+            ? null
+            : 'La contrasenya ha de tenir com a mínim 10 caràcters, lletres majúscules i minúscules, números i símbols.';
+    }
+
+    /** @return string|null missatge d'error o null si les dades són vàlides */
+    public static function articleError(string $title, string $content): ?string
+    {
+        return self::requiredFields([$title, $content])
+            ? null
+            : 'El títol i el contingut són obligatoris.';
+    }
+
     /**
      * Comprova que els camps obligatoris no estiguin buits ni continguin espais.
      *

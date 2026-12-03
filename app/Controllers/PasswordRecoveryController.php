@@ -114,29 +114,13 @@ class PasswordRecoveryController
         $password = $_POST['password'] ?? '';
         $confirmPassword = $_POST['confirmPassword'] ?? '';
 
-        // Validar camps obligatoris.
-        if (!Validator::requiredFields([$token, $password, $confirmPassword])) {
-            $this->flash->set('error', 'Tots els camps són obligatoris.');
-            $this->redirectToResetPassword($token);
-
-            return;
-        }
-
-        // Comprovar que les contrasenyes coincideixen.
-        if (!Validator::passwordConfirmation($password, $confirmPassword)) {
-            $this->flash->set('error', 'Les contrasenyes no coincideixen.');
-            $this->redirectToResetPassword($token);
-
-            return;
-        }
-
-        // Comprovar la seguretat de la contrasenya.
-        if (!Validator::passwordStrength($password)) {
-            $this->flash->set(
-                'error',
-                'La contrasenya ha de tenir com a mínim 10 caràcters, lletres majúscules i minúscules, números i símbols.'
-            );
-
+        $validationError = Validator::resetPasswordError(
+            $token,
+            $password,
+            $confirmPassword,
+        );
+        if ($validationError !== null) {
+            $this->flash->set('error', $validationError);
             $this->redirectToResetPassword($token);
 
             return;
