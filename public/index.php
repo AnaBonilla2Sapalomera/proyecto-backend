@@ -11,6 +11,7 @@ use App\Controllers\AuthController;
 use App\Controllers\PasswordRecoveryController;
 use App\Controllers\ProfileController;
 use App\Core\Database;
+use App\Core\Flash;
 use App\Core\Session;
 use App\Models\ArticleModel;
 use App\Models\UserModel;
@@ -29,6 +30,8 @@ $GLOBALS['cfg'] = [
 $session = new Session();
 $session->start();
 
+$flash = new Flash();
+
 $database = new Database();
 $connection = $database->connect();
 
@@ -39,10 +42,10 @@ $emailService = new EmailService($mailer);
 $articleModel = new ArticleModel($connection);
 $userModel = new UserModel($connection);
 
-$articleController = new ArticleController($articleModel, $session);
-$authController = new AuthController($userModel, $session);
-$passwordRecoveryController = new PasswordRecoveryController($userModel, $emailService);
-$profileController = new ProfileController($userModel, $session);
+$articleController = new ArticleController($articleModel, $session, $flash);
+$authController = new AuthController($userModel, $session, $flash);
+$passwordRecoveryController = new PasswordRecoveryController($userModel, $emailService, $flash);
+$profileController = new ProfileController($userModel, $session, $flash);
 
 // para las vistas
 

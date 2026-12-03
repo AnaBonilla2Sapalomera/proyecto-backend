@@ -6,6 +6,7 @@
 
 namespace App\Controllers;
 
+use App\Core\Flash;
 use App\Core\Session;
 use App\Functions\Validator;
 use App\Models\UserModel;
@@ -20,10 +21,12 @@ class AuthController
      *
      * @param UserModel $userModel model que consulta i desa els usuaris
      * @param Session   $session   servei que gestiona la sessió de l'usuari
+     * @param Flash     $flash     servei que desa missatges temporals per als formularis
      */
     public function __construct(
         private UserModel $userModel,
         private Session $session,
+        private Flash $flash,
     ) {}
 
     /**
@@ -31,10 +34,8 @@ class AuthController
      */
     public function showRegister(): void
     {
-        $error = $_SESSION['error'] ?? null;
-        $old = $_SESSION['old'] ?? [];
-
-        unset($_SESSION['error'], $_SESSION['old']);
+        $error = $this->flash->get('error');
+        $old = $this->flash->get('old', []);
 
         require __DIR__ . '/../../views/register.php';
     }
@@ -49,7 +50,7 @@ class AuthController
         $password = $_POST['password'] ?? '';
         $confirmPassword = $_POST['confirmPassword'] ?? '';
 
-        $_SESSION['old'] = [
+        $old = [
             'username' => $username,
             'email' => $email,
         ];
@@ -62,25 +63,28 @@ class AuthController
                 $confirmPassword,
             ])
         ) {
-            $this->setRegisterError('Tots els camps són obligatoris.');
+            $this->setRegisterError('Tots els camps són obligatoris.', $old);
 
             return;
         }
 
         if (!Validator::username($username)) {
-            $this->setRegisterError('El nom d’usuari no pot superar els 100 caràcters.');
+            $this->setRegisterError(
+                'El nom d’usuari no pot superar els 100 caràcters.',
+                $old,
+            );
 
             return;
         }
 
         if (!Validator::email($email)) {
-            $this->setRegisterError("L'adreça electrònica no és vàlida.");
+            $this->setRegisterError("L'adreça electrònica no és vàlida.", $old);
 
             return;
         }
 
         if (!Validator::passwordConfirmation($password, $confirmPassword)) {
-            $this->setRegisterError('Les contrasenyes no coincideixen.');
+            $this->setRegisterError('Les contrasenyes no coincideixen.', $old);
 
             return;
         }
@@ -88,6 +92,7 @@ class AuthController
         if (!Validator::passwordStrength($password)) {
             $this->setRegisterError(
                 'La contrasenya ha de tenir com a mínim 10 caràcters, lletres majúscules i minúscules, números i símbols.',
+                $old,
             );
 
             return;
@@ -96,6 +101,7 @@ class AuthController
         if ($this->userModel->exists($username, $email)) {
             $this->setRegisterError(
                 "El nom d'usuari o l'adreça electrònica ja està registrat.",
+                $old,
             );
 
             return;
@@ -104,12 +110,10 @@ class AuthController
         $hashedPassword = password_hash($password, PASSWORD_ARGON2ID);
 
         if (!$this->userModel->create($username, $email, $hashedPassword)) {
-            $this->setRegisterError("No s'ha pogut completar el registre.");
+            $this->setRegisterError("No s'ha pogut completar el registre.", $old);
 
             return;
         }
-
-        unset($_SESSION['old']);
 
         $user = $this->userModel->findByUsernameOrEmail($email);
         $this->session->login($user['id'], $user['username']);
@@ -122,11 +126,9 @@ class AuthController
      */
     public function showLogin(): void
     {
-        $error = $_SESSION['error'] ?? null;
-        $notice = $_SESSION['notice'] ?? null;
-        $old = $_SESSION['old'] ?? [];
-
-        unset($_SESSION['error'], $_SESSION['old'], $_SESSION['notice']);
+        $error = $this->flash->get('error');
+        $notice = $this->flash->get('notice');
+        $old = $this->flash->get('old', []);
 
         require __DIR__ . '/../../views/login.php';
     }
@@ -139,18 +141,18 @@ class AuthController
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
 
-        $_SESSION['old'] = [
+        $old = [
             'email' => $email,
         ];
 
         if (!Validator::requiredFields([$email, $password])) {
-            $this->setLoginError('Tots els camps són obligatoris.');
+            $this->setLoginError('Tots els camps són obligatoris.', $old);
 
             return;
         }
 
         if (!Validator::email($email)) {
-            $this->setLoginError("L'adreça electrònica no és vàlida.");
+            $this->setLoginError("L'adreça electrònica no és vàlida.", $old);
 
             return;
         }
@@ -160,12 +162,11 @@ class AuthController
         if (!$user || !password_verify($password, $user['password'])) {
             $this->setLoginError(
                 "L'adreça electrònica o la contrasenya són incorrectes.",
+                $old,
             );
 
             return;
         }
-
-        unset($_SESSION['old']);
 
         $this->session->login($user['id'], $user['username']);
 
@@ -185,10 +186,12 @@ class AuthController
      * Desa l'error de registre i torna al formulari.
      *
      * @param string $message missatge d'error de registre que es desa a la sessió
+     * @param array  $old     valors no sensibles del formulari per tornar a mostrar
      */
-    private function setRegisterError(string $message): void
+    private function setRegisterError(string $message, array $old): void
     {
-        $_SESSION['error'] = $message;
+        $this->flash->set('old', $old);
+        $this->flash->set('error', $message);
         header('Location: /register');
     }
 
@@ -196,10 +199,12 @@ class AuthController
      * Desa l'error d'inici de sessió i torna al formulari.
      *
      * @param string $message missatge d'error d'inici de sessió que es desa a la sessió
+     * @param array  $old     valors no sensibles del formulari per tornar a mostrar
      */
-    private function setLoginError(string $message): void
+    private function setLoginError(string $message, array $old): void
     {
-        $_SESSION['error'] = $message;
+        $this->flash->set('old', $old);
+        $this->flash->set('error', $message);
         header('Location: /login');
     }
 }
