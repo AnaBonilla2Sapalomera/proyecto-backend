@@ -67,6 +67,12 @@ class AuthController
             return;
         }
 
+        if (!Validator::username($username)) {
+            $this->setRegisterError('El nom d’usuari no pot superar els 100 caràcters.');
+
+            return;
+        }
+
         if (!Validator::email($email)) {
             $this->setRegisterError("L'adreça electrònica no és vàlida.");
 

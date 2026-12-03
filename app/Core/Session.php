@@ -129,4 +129,10 @@ class Session
     {
         return $_SESSION['user_name'] ?? null;
     }
+
+    /** Actualitza el nom que es mostra a la sessió actual. */
+    public function updateUserName(string $username): void
+    {
+        $_SESSION['user_name'] = $username;
+    }
 }
