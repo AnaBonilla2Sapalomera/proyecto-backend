@@ -55,45 +55,14 @@ class AuthController
             'email' => $email,
         ];
 
-        if (
-            !Validator::requiredFields([
-                $username,
-                $email,
-                $password,
-                $confirmPassword,
-            ])
-        ) {
-            $this->setRegisterError('Tots els camps són obligatoris.', $old);
-
-            return;
-        }
-
-        if (!Validator::username($username)) {
-            $this->setRegisterError(
-                'El nom d’usuari no pot superar els 100 caràcters.',
-                $old,
-            );
-
-            return;
-        }
-
-        if (!Validator::email($email)) {
-            $this->setRegisterError("L'adreça electrònica no és vàlida.", $old);
-
-            return;
-        }
-
-        if (!Validator::passwordConfirmation($password, $confirmPassword)) {
-            $this->setRegisterError('Les contrasenyes no coincideixen.', $old);
-
-            return;
-        }
-
-        if (!Validator::passwordStrength($password)) {
-            $this->setRegisterError(
-                'La contrasenya ha de tenir com a mínim 10 caràcters, lletres majúscules i minúscules, números i símbols.',
-                $old,
-            );
+        $validationError = Validator::registrationError(
+            $username,
+            $email,
+            $password,
+            $confirmPassword,
+        );
+        if ($validationError !== null) {
+            $this->setRegisterError($validationError, $old);
 
             return;
         }
@@ -145,14 +114,9 @@ class AuthController
             'email' => $email,
         ];
 
-        if (!Validator::requiredFields([$email, $password])) {
-            $this->setLoginError('Tots els camps són obligatoris.', $old);
-
-            return;
-        }
-
-        if (!Validator::email($email)) {
-            $this->setLoginError("L'adreça electrònica no és vàlida.", $old);
+        $validationError = Validator::loginError($email, $password);
+        if ($validationError !== null) {
+            $this->setLoginError($validationError, $old);
 
             return;
         }

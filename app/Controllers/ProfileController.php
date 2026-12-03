@@ -65,20 +65,9 @@ class ProfileController
         $email = trim($_POST['email'] ?? '');
         $old = ['username' => $username, 'email' => $email];
 
-        if (!Validator::requiredFields([$username, $email])) {
-            $this->setError('El nom d’usuari i el correu són obligatoris.', $old);
-
-            return;
-        }
-
-        if (!Validator::username($username)) {
-            $this->setError('El nom d’usuari no pot superar els 100 caràcters.', $old);
-
-            return;
-        }
-
-        if (!Validator::email($email)) {
-            $this->setError('L’adreça electrònica no és vàlida.', $old);
+        $validationError = Validator::profileError($username, $email);
+        if ($validationError !== null) {
+            $this->setError($validationError, $old);
 
             return;
         }

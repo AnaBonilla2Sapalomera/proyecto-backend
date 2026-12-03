@@ -108,8 +108,9 @@ class ArticleController
             'content' => $content,
         ];
 
-        if (!Validator::requiredFields([$title, $content])) {
-            $this->flash->set('error', 'El títol i el contingut són obligatoris.');
+        $validationError = Validator::articleError($title, $content);
+        if ($validationError !== null) {
+            $this->flash->set('error', $validationError);
             $this->flash->set('old', $old);
             header('Location: /article/create');
 
@@ -171,8 +172,9 @@ class ArticleController
 
         $old = ['title' => $title, 'content' => $content];
 
-        if (!Validator::requiredFields([$title, $content])) {
-            $this->flash->set('error', 'El títol i el contingut són obligatoris.');
+        $validationError = Validator::articleError($title, $content);
+        if ($validationError !== null) {
+            $this->flash->set('error', $validationError);
             $this->flash->set('old', $old);
             header("Location: /article/edit?id=$id");
 
