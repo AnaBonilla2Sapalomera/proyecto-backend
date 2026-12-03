@@ -24,23 +24,44 @@ class ArticleModel
      *
      * @return array<int, mixed> articles de la pàgina actual
      */
-    public function getPaginated(int $page, int $pageSize = 5): array
-    {
+    public function getPaginated(
+        int $page,
+        int $pageSize,
+        string $sortColumn,
+        string $sortDirection,
+    ): array {
+        $allowedColumns = ['created_at', 'title'];
+        $allowedDirections = ['ASC', 'DESC'];
+
+        if (!in_array($sortColumn, $allowedColumns, true)) {
+            throw new \InvalidArgumentException('Invalid sort column.');
+        }
+
+        $sortDirection = strtoupper($sortDirection);
+
+        if (!in_array($sortDirection, $allowedDirections, true)) {
+            throw new \InvalidArgumentException('Invalid sort direction.');
+        }
+
+        if ($page < 1 || $pageSize < 1 || $pageSize > 100) {
+            throw new \InvalidArgumentException('Invalid pagination parameters.');
+        }
+
         $offset = ($page - 1) * $pageSize;
 
-        $sql = '
+        $sql = "
             SELECT id, user_id, title, content
             FROM articles
-            ORDER BY id DESC
+            ORDER BY $sortColumn $sortDirection, id $sortDirection
             LIMIT :limit OFFSET :offset
-        ';
+        ";
 
         $statement = $this->connection->prepare($sql);
         $statement->bindValue(':limit', $pageSize, \PDO::PARAM_INT);
         $statement->bindValue(':offset', $offset, \PDO::PARAM_INT);
         $statement->execute();
 
-        return $statement->fetchAll();
+        return $statement->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     /**
@@ -51,7 +72,7 @@ class ArticleModel
      *
      * @return bool si hi ha aquesta pàgina
      */
-    public function pageHasItems(int $page, int $pageSize = 5): bool
+    public function pageHasItems(int $page, int $pageSize): bool
     {
         $offset = ($page - 1) * $pageSize;
 

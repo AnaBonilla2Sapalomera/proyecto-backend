@@ -36,19 +36,29 @@ class ArticleController
             $pageSize = 5;
         }
 
+        $sort = $_GET['sort'] ?? 'created_at';
+        if (!in_array($sort, ['created_at', 'title'], true)) {
+            $sort = 'created_at';
+        }
+
+        $direction = $_GET['direction'] ?? 'desc';
+        if (!in_array($direction, ['asc', 'desc'], true)) {
+            $direction = 'desc';
+        }
+
         $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
         if ($page === null) {
             $page = 1;
         } elseif ($page === false || $page <= 0) {
-            header('Location: /?page=1&per_page=' . $pageSize);
+            header('Location: /');
 
             return;
         }
 
-        $articles = $this->articleModel->getPaginated($page, $pageSize);
+        $articles = $this->articleModel->getPaginated($page, $pageSize, $sort, $direction);
 
         if (empty($articles) && $page > 1) {
-            header('Location: /?page=1&per_page=' . $pageSize);
+            header('Location: /');
 
             return;
         }
