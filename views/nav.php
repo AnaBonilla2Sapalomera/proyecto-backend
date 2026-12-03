@@ -4,7 +4,7 @@
  */
 ?>
 
-<nav>
+<nav class="nav">
     <a href="/">Inici</a>
     <?php if ($GLOBALS['session']->isLoggedIn()) { ?>
         <a href="/article/create">Crear article</a>

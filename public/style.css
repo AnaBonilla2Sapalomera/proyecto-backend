@@ -2,7 +2,7 @@ body {
     font-family: sans-serif;
 }
 
-nav {
+.nav {
     display: flex;
     gap: 14px;
 }
@@ -79,6 +79,7 @@ button.link {
 /* Table */
 
 table {
+    margin-top:12px;
     background-color: white;
     border: 2px solid royalblue;
     border-collapse: collapse;

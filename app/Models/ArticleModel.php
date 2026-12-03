@@ -19,14 +19,14 @@ class ArticleModel
     /**
      * Obtenir els articles paginats.
      *
-     * @param int $page número de pàgina que es vol consultar
+     * @param int $page     número de pàgina que es vol consultar
+     * @param int $pageSize articles per pàgina
      *
      * @return array<int, mixed> articles de la pàgina actual
      */
-    public function getPaginated(int $page): array
+    public function getPaginated(int $page, int $pageSize = 5): array
     {
-        $limit = 5;
-        $offset = ($page - 1) * $limit;
+        $offset = ($page - 1) * $pageSize;
 
         $sql = '
             SELECT id, user_id, title, content
@@ -36,7 +36,7 @@ class ArticleModel
         ';
 
         $statement = $this->connection->prepare($sql);
-        $statement->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $statement->bindValue(':limit', $pageSize, \PDO::PARAM_INT);
         $statement->bindValue(':offset', $offset, \PDO::PARAM_INT);
         $statement->execute();
 
@@ -46,14 +46,14 @@ class ArticleModel
     /**
      * Comprovar si hi ha articles en una pàgina.
      *
-     * @param int $page número de pàgina que es vol consultar
+     * @param int $page     número de pàgina que es vol consultar
+     * @param int $pageSize articles per pàgina
      *
      * @return bool si hi ha aquesta pàgina
      */
-    public function pageHasItems(int $page): bool
+    public function pageHasItems(int $page, int $pageSize = 5): bool
     {
-        $limit = 5;
-        $offset = ($page - 1) * $limit;
+        $offset = ($page - 1) * $pageSize;
 
         $sql = '
             SELECT id
