@@ -31,24 +31,29 @@ class ArticleController
      */
     public function index(): void
     {
+        $pageSize = filter_input(INPUT_GET, 'per_page', FILTER_VALIDATE_INT);
+        if ($pageSize === false || $pageSize === null || $pageSize < 5 || $pageSize > 25) {
+            $pageSize = 5;
+        }
+
         $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
         if ($page === null) {
             $page = 1;
         } elseif ($page === false || $page <= 0) {
-            header('Location: /?page=1');
+            header('Location: /?page=1&per_page=' . $pageSize);
 
             return;
         }
 
-        $articles = $this->articleModel->getPaginated($page);
+        $articles = $this->articleModel->getPaginated($page, $pageSize);
 
         if (empty($articles) && $page > 1) {
-            header('Location: /?page=1');
+            header('Location: /?page=1&per_page=' . $pageSize);
 
             return;
         }
 
-        $nextPageHasArticles = $this->articleModel->pageHasItems($page + 1);
+        $nextPageHasArticles = $this->articleModel->pageHasItems($page + 1, $pageSize);
 
         require __DIR__ . '/../../views/articles.php';
     }

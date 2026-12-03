@@ -3,12 +3,14 @@
  * @author Ana Bonilla Vilà
  *
  * @var int               $page
+ * @var int               $pageSize
  * @var array<int, mixed> $articles
  * @var bool              $nextPageHasArticles
  */
 
 // Obtenir els paràmetres actuals de la URL
 $query = $_GET;
+$query['per_page'] = $pageSize;
 
 // Crear la URL de la pàgina anterior
 $query['page'] = max(1, $page - 1);
@@ -34,6 +36,37 @@ $nextDisabled = !$nextPageHasArticles;
 <body>
     <?php require 'nav.php'; ?>
     <h1>Llista d'articles</h1>
+
+    <form method="get" action="/">
+        <label>
+            Articles per pàgina:
+            <select name="per_page" onchange="this.form.submit()">
+                <?php foreach ([5, 10, 25] as $option) { ?>
+                    <option value="<?= $option; ?>" <?= $pageSize === $option ? 'selected' : ''; ?>>
+                        <?= $option; ?>
+                    </option>
+                <?php } ?>
+            </select>
+        </label>
+        <input type="hidden" name="page" value="1">
+    </form>
+
+    <nav>
+        <?php if ($prevDisabled) { ?>
+            <span>Anterior</span>
+        <?php } else { ?>
+            <a href="<?= htmlspecialchars($prevUrl); ?>">Anterior</a>
+        <?php } ?>
+
+        <span> - </span>
+
+        <?php if ($nextDisabled) { ?>
+            <span>Següent</span>
+        <?php } else { ?>
+            <a href="<?= htmlspecialchars($nextUrl); ?>">Següent</a>
+        <?php } ?>
+    </nav>
+
     <table>
         <thead>
             <tr>
@@ -74,20 +107,5 @@ $nextDisabled = !$nextPageHasArticles;
         </tbody>
     </table>
 
-    <nav>
-        <?php if ($prevDisabled) { ?>
-            <span>Anterior</span>
-        <?php } else { ?>
-            <a href="<?= htmlspecialchars($prevUrl); ?>">Anterior</a>
-        <?php } ?>
-
-        <span> - </span>
-
-        <?php if ($nextDisabled) { ?>
-            <span>Següent</span>
-        <?php } else { ?>
-            <a href="<?= htmlspecialchars($nextUrl); ?>">Següent</a>
-        <?php } ?>
-    </nav>
 </body>
 </html>
