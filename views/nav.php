@@ -1,3 +1,9 @@
+<?php
+/**
+ * @author Ana Bonilla Vilà
+ */
+?>
+
 <nav>
     <a href="/">Inici</a>
     <?php if ($GLOBALS['session']->isLoggedIn()) { ?>

@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * @author Ana Bonilla Vilà
+ */
+
 namespace App\Services;
 
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -15,9 +19,7 @@ class EmailService
     /**
      * @param MailerInterface $mailer servei de transport de correu
      */
-    public function __construct(
-        private MailerInterface $mailer,
-    ) {}
+    public function __construct(private MailerInterface $mailer) {}
 
     /**
      * Envia un correu en format text i HTML.
