@@ -6,6 +6,7 @@
 
 namespace App\Controllers;
 
+use App\Core\Flash;
 use App\Functions\Validator;
 use App\Models\UserModel;
 use App\Services\EmailService;
@@ -15,9 +16,17 @@ use App\Services\EmailService;
  */
 class PasswordRecoveryController
 {
+    /**
+     * Inicialitza les dependències de recuperació de contrasenya.
+     *
+     * @param UserModel    $userModel    model que consulta i modifica els usuaris
+     * @param EmailService $emailService servei que envia els correus de recuperació
+     * @param Flash        $flash        servei que desa missatges temporals per als formularis
+     */
     public function __construct(
         private UserModel $userModel,
         private EmailService $emailService,
+        private Flash $flash,
     ) {}
 
     /**
@@ -25,9 +34,8 @@ class PasswordRecoveryController
      */
     public function showRecoverPassword(): void
     {
-        $error = $_SESSION['error'] ?? null;
-        $notice = $_SESSION['notice'] ?? null;
-        unset($_SESSION['error'], $_SESSION['notice']);
+        $error = $this->flash->get('error');
+        $notice = $this->flash->get('notice');
         require __DIR__ . '/../../views/recoverpassword.php';
     }
 
@@ -38,7 +46,7 @@ class PasswordRecoveryController
     {
         $email = trim($_POST['email'] ?? '');
         if (!Validator::email($email)) {
-            $_SESSION['error'] = 'Introdueix una adreça electrònica vàlida.';
+            $this->flash->set('error', 'Introdueix una adreça electrònica vàlida.');
             header('Location: /recover-password');
 
             return;
@@ -80,8 +88,10 @@ class PasswordRecoveryController
             }
         }
 
-        $_SESSION['notice']
-            = 'Si existeix un compte amb aquesta adreça electrònica, rebràs un enllaç per canviar la contrasenya.';
+        $this->flash->set(
+            'notice',
+            'Si existeix un compte amb aquesta adreça electrònica, rebràs un enllaç per canviar la contrasenya.',
+        );
         header('Location: /recover-password');
     }
 
@@ -90,8 +100,7 @@ class PasswordRecoveryController
      */
     public function showResetPassword(): void
     {
-        $error = $_SESSION['error'] ?? null;
-        unset($_SESSION['error']);
+        $error = $this->flash->get('error');
         $token = $_GET['token'] ?? '';
         require __DIR__ . '/../../views/resetpassword.php';
     }
@@ -105,34 +114,60 @@ class PasswordRecoveryController
         $password = $_POST['password'] ?? '';
         $confirmPassword = $_POST['confirmPassword'] ?? '';
 
+        // Validar camps obligatoris.
         if (!Validator::requiredFields([$token, $password, $confirmPassword])) {
-            $_SESSION['error'] = 'Tots els camps són obligatoris.';
-        } elseif (
-            !Validator::passwordConfirmation($password, $confirmPassword)
-        ) {
-            $_SESSION['error'] = 'Les contrasenyes no coincideixen.';
-        } elseif (!Validator::passwordStrength($password)) {
-            $_SESSION['error']
-                = 'La contrasenya ha de tenir com a mínim 10 caràcters, lletres majúscules i minúscules, números i símbols.';
-        } elseif (
-            !$this->userModel->resetPassword(
-                hash('sha256', $token),
-                password_hash($password, PASSWORD_ARGON2ID),
-            )
-        ) {
-            $_SESSION['error']
-                = "L'enllaç no és vàlid o ha caducat. Demana'n un de nou.";
-        } else {
-            $_SESSION['notice']
-                = 'Contrasenya actualitzada. Ja pots iniciar sessió.';
-            header('Location: /login');
+            $this->flash->set('error', 'Tots els camps són obligatoris.');
+            $this->redirectToResetPassword($token);
 
             return;
         }
 
-        header(
-            'Location: /reset-password?token='
-                . urlencode($token),
-        );
+        // Comprovar que les contrasenyes coincideixen.
+        if (!Validator::passwordConfirmation($password, $confirmPassword)) {
+            $this->flash->set('error', 'Les contrasenyes no coincideixen.');
+            $this->redirectToResetPassword($token);
+
+            return;
+        }
+
+        // Comprovar la seguretat de la contrasenya.
+        if (!Validator::passwordStrength($password)) {
+            $this->flash->set(
+                'error',
+                'La contrasenya ha de tenir com a mínim 10 caràcters, lletres majúscules i minúscules, números i símbols.'
+            );
+
+            $this->redirectToResetPassword($token);
+
+            return;
+        }
+
+        // Actualitzar la contrasenya.
+        $tokenHash = hash('sha256', $token);
+        $passwordHash = password_hash($password, PASSWORD_ARGON2ID);
+
+        if (!$this->userModel->resetPassword($tokenHash, $passwordHash)) {
+            $this->flash->set(
+                'error',
+                "L'enllaç no és vàlid o ha caducat. Demana'n un de nou."
+            );
+
+            $this->redirectToResetPassword($token);
+
+            return;
+        }
+
+        // Finalitzar el procés.
+        $this->flash->set('notice', 'Contrasenya actualitzada. Ja pots iniciar sessió.');
+
+        header('Location: /login');
+    }
+
+    /**
+     * Redirigeix a la pàgina de restabliment de contrasenya.
+     */
+    private function redirectToResetPassword(string $token): void
+    {
+        header('Location: /reset-password?token=' . urlencode($token));
     }
 }

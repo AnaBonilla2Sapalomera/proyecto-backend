@@ -6,6 +6,7 @@
 
 namespace App\Controllers;
 
+use App\Core\Flash;
 use App\Core\Session;
 use App\Functions\Validator;
 use App\Models\ArticleModel;
@@ -20,10 +21,12 @@ class ArticleController
      *
      * @param ArticleModel $articleModel model que consulta i modifica els articles
      * @param Session      $session      servei que comprova l'estat de la sessió
+     * @param Flash        $flash        servei que desa missatges temporals per als formularis
      */
     public function __construct(
         private ArticleModel $articleModel,
         private Session $session,
+        private Flash $flash,
     ) {}
 
     /**
@@ -79,10 +82,8 @@ class ArticleController
             return;
         }
 
-        $error = $_SESSION['error'] ?? null;
-        $old = $_SESSION['old'] ?? [];
-
-        unset($_SESSION['error'], $_SESSION['old']);
+        $error = $this->flash->get('error');
+        $old = $this->flash->get('old', []);
 
         require __DIR__ . '/../../views/create.php';
     }
@@ -102,19 +103,18 @@ class ArticleController
         $title = trim($_POST['title'] ?? '');
         $content = trim($_POST['content'] ?? '');
 
-        $_SESSION['old'] = [
+        $old = [
             'title' => $title,
             'content' => $content,
         ];
 
         if (!Validator::requiredFields([$title, $content])) {
-            $_SESSION['error'] = 'El títol i el contingut són obligatoris.';
+            $this->flash->set('error', 'El títol i el contingut són obligatoris.');
+            $this->flash->set('old', $old);
             header('Location: /article/create');
 
             return;
         }
-
-        unset($_SESSION['old']);
 
         $this->articleModel->create($userId, $title, $content);
 
@@ -141,9 +141,8 @@ class ArticleController
             return;
         }
 
-        $error = $_SESSION['error'] ?? null;
-        $old = $_SESSION['old'] ?? [];
-        unset($_SESSION['error'], $_SESSION['old']);
+        $error = $this->flash->get('error');
+        $old = $this->flash->get('old', []);
         require __DIR__ . '/../../views/edit.php';
     }
 
@@ -170,23 +169,23 @@ class ArticleController
         $title = trim($_POST['title'] ?? '');
         $content = trim($_POST['content'] ?? '');
 
-        $_SESSION['old'] = ['title' => $title, 'content' => $content];
+        $old = ['title' => $title, 'content' => $content];
 
         if (!Validator::requiredFields([$title, $content])) {
-            $_SESSION['error'] = 'El títol i el contingut són obligatoris.';
+            $this->flash->set('error', 'El títol i el contingut són obligatoris.');
+            $this->flash->set('old', $old);
             header("Location: /article/edit?id=$id");
 
             return;
         }
 
         if (!$this->articleModel->update($id, $userId, $title, $content)) {
-            $_SESSION['error'] = "No s'ha pogut actualitzar l'article.";
+            $this->flash->set('error', "No s'ha pogut actualitzar l'article.");
+            $this->flash->set('old', $old);
             header("Location: /article/edit?id=$id");
 
             return;
         }
-
-        unset($_SESSION['error'], $_SESSION['old']);
 
         header('Location: /');
     }
