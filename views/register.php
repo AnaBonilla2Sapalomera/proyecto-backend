@@ -26,9 +26,8 @@
             <input
                 type="text"
                 name="username"
-                value="<?= htmlspecialchars(
-                    $old['username'] ?? '',
-                ); ?>"
+                maxlength="100"
+                value="<?= htmlspecialchars($old['username'] ?? ''); ?>"
                 required
             >
         </label>

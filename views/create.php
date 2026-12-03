@@ -29,9 +29,7 @@
         </label>
         <label>
             <span>Contingut</span>
-            <textarea name="content" required><?= htmlspecialchars(
-                $old['content'] ?? '',
-            ); ?></textarea>
+            <textarea name="content" required><?= htmlspecialchars($old['content'] ?? ''); ?></textarea>
         </label>
         <?php if ($error !== null) { ?>
             <p class="form-error">Error: <?= htmlspecialchars($error); ?></p>

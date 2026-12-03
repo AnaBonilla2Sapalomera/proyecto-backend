@@ -21,20 +21,14 @@ $content = $old['content'] ?? $article['content'];
     <?php require 'nav.php'; ?>
     <h1>Editar article</h1>
     <form action="/article/edit" method="post" class="form">
-        <input type="hidden" name="id" value="<?= htmlspecialchars(
-            $article['id'],
-        ); ?>">
+        <input type="hidden" name="id" value="<?= htmlspecialchars($article['id']); ?>">
         <label>
             <span>Títol</span>
-            <input name="title" required value="<?= htmlspecialchars(
-                $title,
-            ); ?>">
+            <input name="title" required value="<?= htmlspecialchars($title); ?>">
         </label>
         <label>
             <span>Contingut</span>
-            <textarea name="content" required><?= htmlspecialchars(
-                $content,
-            ); ?></textarea>
+            <textarea name="content" required><?= htmlspecialchars($content); ?></textarea>
         </label>
         <?php if (isset($error)) { ?>
             <p class="form-error"><?= htmlspecialchars($error); ?></p>
