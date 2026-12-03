@@ -1,5 +1,7 @@
 <?php
 /**
+ * @author Ana Bonilla Vilà
+ *
  * @var int               $page
  * @var array<int, mixed> $articles
  * @var bool              $nextPageHasArticles

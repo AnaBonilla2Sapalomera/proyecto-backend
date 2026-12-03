@@ -1,5 +1,7 @@
 <?php
 /**
+ * @author Ana Bonilla Vilà
+ *
  * @var ?string               $error
  * @var array<string, string> $old
  */

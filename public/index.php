@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * @author Ana Bonilla Vilà
+ */
+
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Controllers\ArticleController;
