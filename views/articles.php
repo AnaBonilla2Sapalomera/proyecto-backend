@@ -96,9 +96,7 @@ $nextDisabled = !$nextPageHasArticles;
                 <tr>
                     <td><?= htmlspecialchars($article['id']); ?></td>
                     <td><?= htmlspecialchars($article['title']); ?></td>
-                    <td style="width: 60%"><?= htmlspecialchars(
-                        $article['content'],
-                    ); ?></td>
+                    <td style="width: 60%"><?= htmlspecialchars($article['content']); ?></td>
                     <td>
                         <?php if (
                             $GLOBALS['session']->isLoggedIn()
@@ -110,9 +108,7 @@ $nextDisabled = !$nextPageHasArticles;
                             ]; ?>">Editar</a>
                             -
                             <form action="/article/delete" method="post" style="display: inline">
-                                <input type="hidden" name="id" value="<?= htmlspecialchars(
-                                    $article['id'],
-                                ); ?>">
+                                <input type="hidden" name="id" value="<?= htmlspecialchars($article['id']); ?>">
                                 <button type="submit" class="articles-button">Eliminar</button>
                             </form>
                         <?php } ?>
