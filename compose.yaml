@@ -8,7 +8,6 @@ services:
         condition: service_healthy
     volumes:
       - .:/var/www/html:z
-    working_dir: /var/www/html
 
   mariadb:
     image: docker.io/library/mariadb:12
