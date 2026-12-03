@@ -4,13 +4,14 @@
  *
  * @var int               $page
  * @var int               $pageSize
+ * @var string            $sort
+ * @var string            $direction
  * @var array<int, mixed> $articles
  * @var bool              $nextPageHasArticles
  */
 
 // Obtenir els paràmetres actuals de la URL
 $query = $_GET;
-$query['per_page'] = $pageSize;
 
 // Crear la URL de la pàgina anterior
 $query['page'] = max(1, $page - 1);
@@ -38,6 +39,7 @@ $nextDisabled = !$nextPageHasArticles;
     <h1>Llista d'articles</h1>
 
     <form method="get" action="/">
+        <input type="hidden" name="page" value="1">
         <label>
             Articles per pàgina:
             <select name="per_page" onchange="this.form.submit()">
@@ -48,7 +50,20 @@ $nextDisabled = !$nextPageHasArticles;
                 <?php } ?>
             </select>
         </label>
-        <input type="hidden" name="page" value="1">
+        <label>
+            Ordena per:
+            <select name="sort" onchange="this.form.submit()">
+                <option value="created_at" <?= $sort === 'created_at' ? 'selected' : ''; ?>>Data</option>
+                <option value="title" <?= $sort === 'title' ? 'selected' : ''; ?>>Alfabèticament</option>
+            </select>
+        </label>
+        <label>
+            Ordre:
+            <select name="direction" onchange="this.form.submit()">
+                <option value="desc" <?= $direction === 'desc' ? 'selected' : ''; ?>>Descendent</option>
+                <option value="asc" <?= $direction === 'asc' ? 'selected' : ''; ?>>Ascendent</option>
+            </select>
+        </label>
     </form>
 
     <nav>
