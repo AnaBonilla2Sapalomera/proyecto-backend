@@ -10,6 +10,7 @@ use App\Controllers\ArticleController;
 use App\Controllers\AuthController;
 use App\Controllers\PasswordRecoveryController;
 use App\Controllers\ProfileController;
+use App\Controllers\UserController;
 use App\Core\Database;
 use App\Core\Flash;
 use App\Core\Session;
@@ -46,6 +47,7 @@ $articleController = new ArticleController($articleModel, $session, $flash);
 $authController = new AuthController($userModel, $session, $flash);
 $passwordRecoveryController = new PasswordRecoveryController($userModel, $emailService, $flash);
 $profileController = new ProfileController($userModel, $session, $flash);
+$userController = new UserController($userModel, $session, $flash);
 
 // para las vistas
 
@@ -168,6 +170,22 @@ switch ($path) {
             http_response_code(405);
             exit('Method Not Allowed');
         }
+        break;
+
+    case '/users/manage':
+        if ($method !== 'GET') {
+            http_response_code(405);
+            exit('Method Not Allowed');
+        }
+        $userController->showManage();
+        break;
+
+    case '/users/delete':
+        if ($method !== 'POST') {
+            http_response_code(405);
+            exit('Method Not Allowed');
+        }
+        $userController->deleteUser();
         break;
 
     default:

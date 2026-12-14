@@ -119,7 +119,7 @@ class Session
      */
     public function isAdmin(): bool
     {
-        return $_SESSION['is_admin'];
+        return $this->isLoggedIn() && $_SESSION['is_admin'];
     }
 
     /**

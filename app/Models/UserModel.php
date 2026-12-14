@@ -17,24 +17,21 @@ class UserModel
     public function __construct(private \PDO $connection) {}
 
     /**
-     * Cerca un usuari pel nom o l'adreça electrònica.
+     * Cerca tots els usuaris de la base de dades.
      *
-     * @param string $value nom d'usuari o correu electrònic que es vol cercar
-     *
-     * @return array<string, mixed>|false dades de l'usuari o false si no existeix
+     * @return array<int, array<string, mixed>> llista de tots els usuaris
      */
-    public function findByUsernameOrEmail(string $value): mixed
+    public function findAll(): array
     {
         $sql = '
-            SELECT id, username, email, password, is_admin, created_at
+            SELECT id, username, email, is_admin, created_at
             FROM users
-            WHERE username = :value OR email = :value
         ';
 
         $stmt = $this->connection->prepare($sql);
-        $stmt->execute(['value' => $value]);
+        $stmt->execute();
 
-        return $stmt->fetch();
+        return $stmt->fetchAll();
     }
 
     /**
@@ -104,7 +101,7 @@ class UserModel
     public function findByEmail(string $email): mixed
     {
         $stmt = $this->connection->prepare(
-            'SELECT id, username, email, is_admin FROM users WHERE email = :email',
+            'SELECT id, username, email, password, is_admin FROM users WHERE email = :email',
         );
         $stmt->execute(['email' => $email]);
 
@@ -123,11 +120,8 @@ class UserModel
     }
 
     /** Comprova si un altre usuari ja utilitza el nom o el correu indicats. */
-    public function existsForAnotherUser(
-        int $userId,
-        string $username,
-        string $email,
-    ): bool {
+    public function existsForAnotherUser(int $userId, string $username, string $email): bool
+    {
         $stmt = $this->connection->prepare(
             'SELECT id FROM users WHERE (username = :username OR email = :email) AND id <> :id',
         );
@@ -141,11 +135,8 @@ class UserModel
     }
 
     /** Desa el nom i el correu d'un usuari. */
-    public function updateProfile(
-        int $userId,
-        string $username,
-        string $email,
-    ): bool {
+    public function updateProfile(int $userId, string $username, string $email): bool
+    {
         $stmt = $this->connection->prepare(
             'UPDATE users SET username = :username, email = :email WHERE id = :id',
         );
@@ -164,11 +155,8 @@ class UserModel
      * @param string $tokenHash hash del token de recuperació
      * @param string $expiresAt data i hora de caducitat del token
      */
-    public function storePasswordResetToken(
-        int $userId,
-        string $tokenHash,
-        string $expiresAt,
-    ): void {
+    public function storePasswordResetToken(int $userId, string $tokenHash, string $expiresAt): void
+    {
         $this->connection->beginTransaction();
         try {
             $delete = $this->connection->prepare(
@@ -232,5 +220,23 @@ class UserModel
             $this->connection->rollBack();
             throw $exception;
         }
+    }
+
+    /**
+     * Canvia la contrasenya si el token encara és vàlid.
+     *
+     * @param int $userId l'id de l'usuari a eliminar
+     *
+     * @return bool indica si s'ha eliminat l'usuari
+     */
+    public function deleteUser(int $userId): bool
+    {
+        $stmt = $this->connection->prepare(
+            'DELETE FROM users WHERE id = :user_id',
+        );
+
+        return $stmt->execute([
+            'user_id' => $userId,
+        ]);
     }
 }

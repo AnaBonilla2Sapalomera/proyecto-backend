@@ -9,6 +9,9 @@
     <?php if ($GLOBALS['session']->isLoggedIn()) { ?>
         <a href="/article/create">Crear article</a>
         <a href="/profile/edit">Editar perfil</a>
+        <?php if ($GLOBALS['session']->isAdmin()) { ?>
+            <a href="/users/manage">Gestionar usuaris</a>
+        <?php } ?>
         <form action="/logout" method="post">
             <button type="submit" class="link">Tancar sessió</button>
         </form>
