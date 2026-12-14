@@ -43,6 +43,14 @@ Des de la carpeta del projecte:
 
 Per aturar els serveis, utilitza `docker compose down` després d'arrencar-los en segon pla.
 
+## Usuari administrador per defecte
+
+La base de dades inclou un usuari administrador per defecte:
+
+Nom d'usuari: admin
+Correu electrònic: admin@localhost.local
+Contrasenya: Admin123!
+
 ## Eines incloses
 
 - **Adminer**: Permet administrar la base de dades a <http://localhost:8082>. Selecciona el sistema **MySQL**, el servidor `mariadb` i utilitza l'usuari `root` i la contrasenya `root`, segons la configuració local de `.env.example`.

@@ -61,7 +61,7 @@ class ArticleModel
         $statement->bindValue(':offset', $offset, \PDO::PARAM_INT);
         $statement->execute();
 
-        return $statement->fetchAll(\PDO::FETCH_ASSOC);
+        return $statement->fetchAll();
     }
 
     /**
@@ -87,7 +87,7 @@ class ArticleModel
         $statement->bindValue(':offset', $offset, \PDO::PARAM_INT);
         $statement->execute();
 
-        return $statement->fetch(\PDO::FETCH_ASSOC) !== false;
+        return $statement->fetch() !== false;
     }
 
     /**

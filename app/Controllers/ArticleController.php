@@ -152,7 +152,7 @@ class ArticleController
         $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
         $userId = $this->session->getUserId();
         $article = $id ? $this->articleModel->getById($id) : false;
-        if (!$article || $article['user_id'] !== $userId) {
+        if (!$article || $this->session->isAdmin() || $article['user_id'] !== $userId) {
             header('Location: /');
 
             return;
@@ -177,7 +177,7 @@ class ArticleController
         $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
         $userId = $this->session->getUserId();
         $article = $id ? $this->articleModel->getById($id) : false;
-        if (!$article || $article['user_id'] !== $userId) {
+        if (!$article || $this->session->isAdmin() || $article['user_id'] !== $userId) {
             header('Location: /');
 
             return;

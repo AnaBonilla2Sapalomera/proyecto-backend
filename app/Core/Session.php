@@ -66,13 +66,15 @@ class Session
      *
      * @param int    $userId   identificador de l'usuari autenticat
      * @param string $username nom de l'usuari autenticat
+     * @param bool   $isAdmin  si l'usuari autenticat es administrador
      */
-    public function login(int $userId, string $username): void
+    public function login(int $userId, string $username, bool $isAdmin): void
     {
         $this->regenerate();
 
         $_SESSION['user_id'] = $userId;
         $_SESSION['user_name'] = $username;
+        $_SESSION['is_admin'] = $isAdmin;
         $_SESSION['last_activity'] = time();
     }
 
@@ -108,6 +110,16 @@ class Session
     public function isLoggedIn(): bool
     {
         return isset($_SESSION['user_id']);
+    }
+
+    /**
+     * Comprova si l'usuari es administrador.
+     *
+     * @return bool si es administrador
+     */
+    public function isAdmin(): bool
+    {
+        return $_SESSION['is_admin'];
     }
 
     /**

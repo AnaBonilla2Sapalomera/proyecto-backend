@@ -78,14 +78,14 @@ class AuthController
 
         $hashedPassword = password_hash($password, PASSWORD_ARGON2ID);
 
-        if (!$this->userModel->create($username, $email, $hashedPassword)) {
+        if (!$this->userModel->create($username, $email, $hashedPassword, false)) {
             $this->setRegisterError("No s'ha pogut completar el registre.", $old);
 
             return;
         }
 
-        $user = $this->userModel->findByUsernameOrEmail($email);
-        $this->session->login($user['id'], $user['username']);
+        $user = $this->userModel->findByEmail($email);
+        $this->session->login($user['id'], $user['username'], $user['is_admin']);
 
         header('Location: /');
     }
@@ -121,7 +121,7 @@ class AuthController
             return;
         }
 
-        $user = $this->userModel->findByUsernameOrEmail($email);
+        $user = $this->userModel->findByEmail($email);
 
         if (!$user || !password_verify($password, $user['password'])) {
             $this->setLoginError(
@@ -132,7 +132,7 @@ class AuthController
             return;
         }
 
-        $this->session->login($user['id'], $user['username']);
+        $this->session->login($user['id'], $user['username'], $user['is_admin']);
 
         header('Location: /');
     }

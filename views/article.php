@@ -29,7 +29,9 @@
     <footer>
         <?php if (
             $GLOBALS['session']->isLoggedIn()
-            && $GLOBALS['session']->getUserId() == $article['user_id']
+            && (
+                $GLOBALS['session']->isAdmin()
+                || $GLOBALS['session']->getUserId() == $article['user_id'])
         ) { ?>
             <h2>Administrar article</h2>
             <p>

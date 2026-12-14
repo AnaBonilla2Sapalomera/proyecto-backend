@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS `users` (
     `username` VARCHAR(100) NOT NULL UNIQUE,
     `email` VARCHAR(255) NOT NULL UNIQUE,
     `password` VARCHAR(255) NOT NULL,
+    `is_admin` BOOLEAN NOT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -40,3 +41,15 @@ CREATE TABLE IF NOT EXISTS `articles` (
 
     INDEX `idx_articles_user_id` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO `users` (
+    `username`,
+    `email`,
+    `password`,
+    `is_admin`
+) VALUES (
+    'admin',
+    'admin@localhost.local',
+    '$argon2id$v=19$m=65536,t=4,p=1$NUhnQkpPOG9kbWc3b0prcw$VRuRoEUotC0wUSRJYZEYm85Eori776ZRooxMIFIqPXk',
+    TRUE
+);

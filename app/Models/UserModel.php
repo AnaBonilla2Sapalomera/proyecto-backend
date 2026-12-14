@@ -26,7 +26,7 @@ class UserModel
     public function findByUsernameOrEmail(string $value): mixed
     {
         $sql = '
-            SELECT id, username, email, password, created_at
+            SELECT id, username, email, password, is_admin, created_at
             FROM users
             WHERE username = :value OR email = :value
         ';
@@ -69,6 +69,7 @@ class UserModel
      * @param string $username nom del nou usuari
      * @param string $email    correu electrònic del nou usuari
      * @param string $password contrasenya xifrada que es desa al compte
+     * @param bool   $isAdmin  si l'usuari es administrador
      *
      * @return bool indica si s'ha creat
      */
@@ -76,19 +77,21 @@ class UserModel
         string $username,
         string $email,
         string $password,
+        bool $isAdmin,
     ): bool {
         $sql = '
-            INSERT INTO users (username, email, password)
-            VALUES (:username, :email, :password)
+            INSERT INTO users (username, email, password, is_admin)
+            VALUES (:username, :email, :password, :is_admin)
         ';
 
         $stmt = $this->connection->prepare($sql);
 
-        return $stmt->execute([
-            'username' => $username,
-            'email' => $email,
-            'password' => $password,
-        ]);
+        $stmt->bindValue(':username', $username, \PDO::PARAM_STR);
+        $stmt->bindValue(':email', $email, \PDO::PARAM_STR);
+        $stmt->bindValue(':password', $password, \PDO::PARAM_STR);
+        $stmt->bindValue(':is_admin', $isAdmin, \PDO::PARAM_BOOL);
+
+        return $stmt->execute();
     }
 
     /**
@@ -101,7 +104,7 @@ class UserModel
     public function findByEmail(string $email): mixed
     {
         $stmt = $this->connection->prepare(
-            'SELECT id, username, email FROM users WHERE email = :email',
+            'SELECT id, username, email, is_admin FROM users WHERE email = :email',
         );
         $stmt->execute(['email' => $email]);
 
@@ -112,7 +115,7 @@ class UserModel
     public function findById(int $userId): mixed
     {
         $stmt = $this->connection->prepare(
-            'SELECT id, username, email FROM users WHERE id = :id',
+            'SELECT id, username, email, is_admin FROM users WHERE id = :id',
         );
         $stmt->execute(['id' => $userId]);
 
