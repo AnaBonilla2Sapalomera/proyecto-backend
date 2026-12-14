@@ -14,12 +14,12 @@ $content = $old['content'] ?? $article['content'];
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>PrjF1 Ana - Editar article</title>
+	<title>PrjF1 Ana - Editar article <?= htmlspecialchars($article['title']); ?></title>
 	<link rel="stylesheet" href="/style.css">
 </head>
 <body>
     <?php require 'nav.php'; ?>
-    <h1>Editar article</h1>
+    <h1>Editar article <?= htmlspecialchars($article['title']); ?></h1>
     <form action="/article/edit" method="post" class="form">
         <input type="hidden" name="id" value="<?= htmlspecialchars($article['id']); ?>">
         <label>
@@ -34,7 +34,7 @@ $content = $old['content'] ?? $article['content'];
             <p class="form-error"><?= htmlspecialchars($error); ?></p>
         <?php } ?>
         <button type="submit" class="form-button">Desar els canvis</button>
-        <a href="/">Cancel·lar</a>
+        <a href="/article?id=<?= htmlspecialchars($article['id']); ?>">← Cancel·lar</a>
     </form>
 </body>
 </html>

@@ -72,6 +72,22 @@ class ArticleController
     }
 
     /**
+     * Mostra la pàgina d'un article.
+     */
+    public function articlePage(): void
+    {
+        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        $article = $id ? $this->articleModel->getById($id) : false;
+        if (!$article) {
+            header('Location: /');
+
+            return;
+        }
+
+        require __DIR__ . '/../../views/article.php';
+    }
+
+    /**
      * Mostra el formulari per crear un article.
      */
     public function showCreate(): void

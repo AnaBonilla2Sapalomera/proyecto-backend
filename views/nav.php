@@ -12,7 +12,7 @@
         <form action="/logout" method="post">
             <button type="submit" class="link">Tancar sessió</button>
         </form>
-        <div>Usuari: <?= $GLOBALS['session']->getUserName(); ?></div>
+        <div>Usuari: <?= htmlspecialchars($GLOBALS['session']->getUserName()); ?></div>
     <?php } else { ?>
         <a href="/login">Iniciar sessió</a>
         <a href="/register">Registre</a>

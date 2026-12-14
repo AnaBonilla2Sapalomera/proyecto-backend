@@ -87,31 +87,19 @@ $nextDisabled = !$nextPageHasArticles;
             <tr>
                 <th>ID</th>
                 <th>Títol</th>
-                <th>Contingut</th>
-                <th>Accions</th>
             </tr>
         </thead>
         <tbody>
             <?php foreach ($articles as $article) { ?>
                 <tr>
-                    <td><?= htmlspecialchars($article['id']); ?></td>
-                    <td><?= htmlspecialchars($article['title']); ?></td>
-                    <td style="width: 60%"><?= htmlspecialchars($article['content']); ?></td>
                     <td>
-                        <?php if (
-                            $GLOBALS['session']->isLoggedIn()
-                            && $GLOBALS['session']->getUserId()
-                                == $article['user_id']
-                        ) { ?>
-                            <a href="/article/edit?id=<?= $article[
-                                'id'
-                            ]; ?>">Editar</a>
-                            -
-                            <form action="/article/delete" method="post" style="display: inline">
-                                <input type="hidden" name="id" value="<?= htmlspecialchars($article['id']); ?>">
-                                <button type="submit" class="articles-button">Eliminar</button>
-                            </form>
-                        <?php } ?>
+                        <a href="/article?id=<?= htmlspecialchars($article['id']); ?>">
+                            <?= htmlspecialchars($article['id']); ?>
+                        </a>
+                    </td>                    <td>
+                        <a href="/article?id=<?= htmlspecialchars($article['id']); ?>">
+                            <?= htmlspecialchars($article['title']); ?>
+                        </a>
                     </td>
                 </tr>
             <?php } ?>

@@ -66,6 +66,15 @@ switch ($path) {
         $articleController->index();
         break;
 
+    case '/article':
+        if ($method !== 'GET') {
+            http_response_code(405);
+            exit('Method Not Allowed');
+        }
+
+        $articleController->articlePage();
+        break;
+
     case '/article/create':
         if ($method === 'GET') {
             $articleController->showCreate();
