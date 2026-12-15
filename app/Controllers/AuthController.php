@@ -10,6 +10,7 @@ use App\Core\Flash;
 use App\Core\Session;
 use App\Functions\Validator;
 use App\Models\UserModel;
+use App\Services\RememberMeService;
 
 /**
  * Gestiona el registre, l'inici de sessió i el tancament de sessió.
@@ -25,6 +26,7 @@ class AuthController
      */
     public function __construct(
         private UserModel $userModel,
+        private RememberMeService $rememberMe,
         private Session $session,
         private Flash $flash,
     ) {}
@@ -49,10 +51,12 @@ class AuthController
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
         $confirmPassword = $_POST['confirmPassword'] ?? '';
+        $rememberMe = $_POST['rememberme'] ?? '';
 
         $old = [
             'username' => $username,
             'email' => $email,
+            'rememberme' => $rememberMe,
         ];
 
         $validationError = Validator::registrationError(
@@ -87,6 +91,12 @@ class AuthController
         $user = $this->userModel->findByEmail($email);
         $this->session->login($user['id'], $user['username'], $user['is_admin']);
 
+        if ($rememberMe === 'on') {
+            $this->rememberMe->create($user['id']);
+        } else {
+            $this->rememberMe->destroy();
+        }
+
         header('Location: /');
     }
 
@@ -109,9 +119,11 @@ class AuthController
     {
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
+        $rememberMe = $_POST['rememberme'] ?? '';
 
         $old = [
             'email' => $email,
+            'rememberme' => $rememberMe,
         ];
 
         $validationError = Validator::loginError($email, $password);
@@ -134,6 +146,12 @@ class AuthController
 
         $this->session->login($user['id'], $user['username'], $user['is_admin']);
 
+        if ($rememberMe === 'on') {
+            $this->rememberMe->create($user['id']);
+        } else {
+            $this->rememberMe->destroy();
+        }
+
         header('Location: /');
     }
 
@@ -143,6 +161,7 @@ class AuthController
     public function logout(): void
     {
         $this->session->destroy();
+        $this->rememberMe->destroy();
         header('Location: /');
     }
 

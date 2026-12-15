@@ -96,27 +96,31 @@ class UserModel
      *
      * @param string $email correu electrònic que es vol cercar
      *
-     * @return array<string, mixed>|false dades bàsiques de l'usuari o false si no existeix
+     * @return array<string, mixed>|null dades de l'usuari
      */
-    public function findByEmail(string $email): mixed
+    public function findByEmail(string $email): ?array
     {
         $stmt = $this->connection->prepare(
             'SELECT id, username, email, password, is_admin FROM users WHERE email = :email',
         );
         $stmt->execute(['email' => $email]);
 
-        return $stmt->fetch();
+        return $stmt->fetch() ?: null;
     }
 
-    /** Cerca les dades editables d'un usuari pel seu identificador. */
-    public function findById(int $userId): mixed
+    /**
+     * Cerca les dades editables d'un usuari pel seu identificador.
+     *
+     * @return array<string, mixed>|null dades bàsiques de l'usuari
+     */
+    public function findById(int $userId): ?array
     {
         $stmt = $this->connection->prepare(
             'SELECT id, username, email, is_admin FROM users WHERE id = :id',
         );
         $stmt->execute(['id' => $userId]);
 
-        return $stmt->fetch();
+        return $stmt->fetch() ?: null;
     }
 
     /** Comprova si un altre usuari ja utilitza el nom o el correu indicats. */

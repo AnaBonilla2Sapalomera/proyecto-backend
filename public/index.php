@@ -15,9 +15,12 @@ use App\Core\Database;
 use App\Core\Flash;
 use App\Core\Router;
 use App\Core\Session;
+use App\Middleware\AuthMiddleware;
 use App\Models\ArticleModel;
+use App\Models\RememberTokenModel;
 use App\Models\UserModel;
 use App\Services\EmailService;
+use App\Services\RememberMeService;
 use Dotenv\Dotenv;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\Transport;
@@ -33,26 +36,28 @@ $GLOBALS['cfg'] = [
 
 // Instanciar classes
 
-$session = new Session();
-$session->start();
-
-$flash = new Flash();
-
 $database = new Database();
 $connection = $database->connect();
+
+$articleModel = new ArticleModel($connection);
+$userModel = new UserModel($connection);
+$rememberTokenModel = new RememberTokenModel($connection);
+
+$flash = new Flash();
+$session = new Session();
 
 $mailTransport = Transport::fromDsn($GLOBALS['cfg']['mail']['dsn']);
 $mailer = new Mailer($mailTransport);
 $emailService = new EmailService($mailer);
-
-$articleModel = new ArticleModel($connection);
-$userModel = new UserModel($connection);
+$rememberMeService = new RememberMeService($rememberTokenModel);
 
 $articleController = new ArticleController($articleModel, $session, $flash);
-$authController = new AuthController($userModel, $session, $flash);
+$authController = new AuthController($userModel, $rememberMeService, $session, $flash);
 $passwordRecoveryController = new PasswordRecoveryController($userModel, $emailService, $flash);
 $profileController = new ProfileController($userModel, $session, $flash);
 $userController = new UserController($userModel, $session, $flash);
+
+$authMiddleware = new AuthMiddleware($userModel, $rememberMeService, $session);
 
 $router = new Router();
 
@@ -90,11 +95,9 @@ $router->add('POST', '/profile/edit', [$profileController, 'update']);
 $router->add('GET', '/users/manage', [$userController, 'showManage']);
 $router->add('POST', '/users/delete', [$userController, 'deleteUser']);
 
-// Compartir la sessió amb les vistes
+// Restaurar la sessió i despatxar la petició mitjançant el rúter
 
-$GLOBALS['session'] = $session;
-
-// Despatxar la petició mitjançant el rúter
+$authMiddleware->handle();
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $method = $_SERVER['REQUEST_METHOD'];

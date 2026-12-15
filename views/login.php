@@ -37,6 +37,15 @@
             <input type="password" name="password" required>
         </label>
 
+         <label>
+            Remember me
+            <input
+                type="checkbox"
+                name="rememberme"
+                <?= !empty($old['rememberme']) ? 'checked' : ''; ?>
+            >
+         </label>
+
         <button type="submit" class="form-button">Iniciar sessió</button>
 
         <?php if (isset($error)) { ?>

@@ -52,6 +52,15 @@
             <input type="password" name="confirmPassword" autocomplete="new-password" required>
         </label>
 
+         <label>
+            Remember me
+            <input
+                type="checkbox"
+                name="rememberme"
+                <?= !empty($old['rememberme']) ? 'checked' : ''; ?>
+            >
+         </label>
+
         <button type="submit" class="form-button">Registrar-se</button>
 
         <?php if (isset($error)) { ?>
