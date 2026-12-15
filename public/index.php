@@ -13,6 +13,7 @@ use App\Controllers\ProfileController;
 use App\Controllers\UserController;
 use App\Core\Database;
 use App\Core\Flash;
+use App\Core\Router;
 use App\Core\Session;
 use App\Models\ArticleModel;
 use App\Models\UserModel;
@@ -21,12 +22,16 @@ use Dotenv\Dotenv;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\Transport;
 
+// Carregar configuració
+
 Dotenv::createImmutable(dirname(__DIR__))->load();
 
 $GLOBALS['cfg'] = [
     'database' => require __DIR__ . '/../config/database.php',
     'mail' => require __DIR__ . '/../config/mail.php',
 ];
+
+// Instanciar classes
 
 $session = new Session();
 $session->start();
@@ -49,147 +54,49 @@ $passwordRecoveryController = new PasswordRecoveryController($userModel, $emailS
 $profileController = new ProfileController($userModel, $session, $flash);
 $userController = new UserController($userModel, $session, $flash);
 
-// para las vistas
+$router = new Router();
+
+// Afegir rutes
+
+$router->add('GET', '/', [$articleController, 'index']);
+
+$router->add('GET', '/article', [$articleController, 'articlePage']);
+
+$router->add('GET', '/article/create', [$articleController, 'showCreate']);
+$router->add('POST', '/article/create', [$articleController, 'create']);
+
+$router->add('GET', '/article/edit', [$articleController, 'showEdit']);
+$router->add('POST', '/article/edit', [$articleController, 'update']);
+
+$router->add('POST', '/article/delete', [$articleController, 'delete']);
+
+$router->add('GET', '/register', [$authController, 'showRegister']);
+$router->add('POST', '/register', [$authController, 'register']);
+
+$router->add('GET', '/login', [$authController, 'showLogin']);
+$router->add('POST', '/login', [$authController, 'login']);
+
+$router->add('POST', '/logout', [$authController, 'logout']);
+
+$router->add('GET', '/recover-password', [$passwordRecoveryController, 'showRecoverPassword']);
+$router->add('POST', '/recover-password', [$passwordRecoveryController, 'requestPasswordRecovery']);
+
+$router->add('GET', '/reset-password', [$passwordRecoveryController, 'showResetPassword']);
+$router->add('POST', '/reset-password', [$passwordRecoveryController, 'resetPassword']);
+
+$router->add('GET', '/profile/edit', [$profileController, 'showEdit']);
+$router->add('POST', '/profile/edit', [$profileController, 'update']);
+
+$router->add('GET', '/users/manage', [$userController, 'showManage']);
+$router->add('POST', '/users/delete', [$userController, 'deleteUser']);
+
+// Compartir la sessió amb les vistes
 
 $GLOBALS['session'] = $session;
 
-// router start
+// Despatxar la petició mitjançant el rúter
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $method = $_SERVER['REQUEST_METHOD'];
 
-switch ($path) {
-    case '/':
-        if ($method !== 'GET') {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-
-        $articleController->index();
-        break;
-
-    case '/article':
-        if ($method !== 'GET') {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-
-        $articleController->articlePage();
-        break;
-
-    case '/article/create':
-        if ($method === 'GET') {
-            $articleController->showCreate();
-        } elseif ($method === 'POST') {
-            $articleController->create();
-        } else {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-        break;
-
-    case '/article/edit':
-        if ($method === 'GET') {
-            $articleController->showEdit();
-        } elseif ($method === 'POST') {
-            $articleController->update();
-        } else {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-        break;
-
-    case '/article/delete':
-        if ($method !== 'POST') {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-
-        $articleController->delete();
-        break;
-
-    case '/register':
-        if ($method === 'GET') {
-            $authController->showRegister();
-        } elseif ($method === 'POST') {
-            $authController->register();
-        } else {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-        break;
-
-    case '/login':
-        if ($method === 'GET') {
-            $authController->showLogin();
-        } elseif ($method === 'POST') {
-            $authController->login();
-        } else {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-        break;
-
-    case '/logout':
-        if ($method !== 'POST') {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-
-        $authController->logout();
-        break;
-
-    case '/recover-password':
-        if ($method === 'GET') {
-            $passwordRecoveryController->showRecoverPassword();
-        } elseif ($method === 'POST') {
-            $passwordRecoveryController->requestPasswordRecovery();
-        } else {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-        break;
-
-    case '/reset-password':
-        if ($method === 'GET') {
-            $passwordRecoveryController->showResetPassword();
-        } elseif ($method === 'POST') {
-            $passwordRecoveryController->resetPassword();
-        } else {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-        break;
-
-    case '/profile/edit':
-        if ($method === 'GET') {
-            $profileController->showEdit();
-        } elseif ($method === 'POST') {
-            $profileController->update();
-        } else {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-        break;
-
-    case '/users/manage':
-        if ($method !== 'GET') {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-        $userController->showManage();
-        break;
-
-    case '/users/delete':
-        if ($method !== 'POST') {
-            http_response_code(405);
-            exit('Method Not Allowed');
-        }
-        $userController->deleteUser();
-        break;
-
-    default:
-        http_response_code(404);
-        exit('Not Found');
-        break;
-}
+$router->dispatch($path, $method);
