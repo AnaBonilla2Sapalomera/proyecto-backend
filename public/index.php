@@ -20,6 +20,7 @@ use App\Models\ArticleModel;
 use App\Models\RememberTokenModel;
 use App\Models\UserModel;
 use App\Services\EmailService;
+use App\Services\ReCaptcha;
 use App\Services\RememberMeService;
 use Dotenv\Dotenv;
 use Symfony\Component\Mailer\Mailer;
@@ -30,6 +31,7 @@ use Symfony\Component\Mailer\Transport;
 Dotenv::createImmutable(dirname(__DIR__))->load();
 
 $GLOBALS['cfg'] = [
+    'captcha' => require __DIR__ . '/../config/captcha.php',
     'database' => require __DIR__ . '/../config/database.php',
     'mail' => require __DIR__ . '/../config/mail.php',
 ];
@@ -49,10 +51,11 @@ $session = new Session();
 $mailTransport = Transport::fromDsn($GLOBALS['cfg']['mail']['dsn']);
 $mailer = new Mailer($mailTransport);
 $emailService = new EmailService($mailer);
+$captcha = new ReCaptcha();
 $rememberMeService = new RememberMeService($rememberTokenModel);
 
 $articleController = new ArticleController($articleModel, $session, $flash);
-$authController = new AuthController($userModel, $rememberMeService, $session, $flash);
+$authController = new AuthController($userModel, $rememberMeService, $session, $flash, $captcha);
 $passwordRecoveryController = new PasswordRecoveryController($userModel, $emailService, $flash);
 $profileController = new ProfileController($userModel, $session, $flash);
 $userController = new UserController($userModel, $session, $flash);

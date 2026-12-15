@@ -10,6 +10,7 @@ use App\Core\Flash;
 use App\Core\Session;
 use App\Functions\Validator;
 use App\Models\UserModel;
+use App\Services\CaptchaInterface;
 use App\Services\RememberMeService;
 
 /**
@@ -29,6 +30,7 @@ class AuthController
         private RememberMeService $rememberMe,
         private Session $session,
         private Flash $flash,
+        private CaptchaInterface $captcha,
     ) {}
 
     /**
@@ -108,6 +110,7 @@ class AuthController
         $error = $this->flash->get('error');
         $notice = $this->flash->get('notice');
         $old = $this->flash->get('old', []);
+        $showCaptcha = $this->getLoginAttempts() >= 3;
 
         require __DIR__ . '/../../views/login.php';
     }
@@ -131,6 +134,16 @@ class AuthController
             $this->setLoginError($validationError, $old);
 
             return;
+        }
+
+        if ($this->getLoginAttempts() >= 3) {
+            $captchaToken = $this->captcha->getToken();
+
+            if (!$this->captcha->verify($captchaToken)) {
+                $this->setLoginError('La verificació CAPTCHA no és correcta.', $old);
+
+                return;
+            }
         }
 
         $user = $this->userModel->findByEmail($email);
@@ -186,8 +199,19 @@ class AuthController
      */
     private function setLoginError(string $message, array $old): void
     {
+        $this->incrementLoginAttempts();
         $this->flash->set('old', $old);
         $this->flash->set('error', $message);
         header('Location: /login');
+    }
+
+    private function incrementLoginAttempts(): void
+    {
+        $_SESSION['login_attempts'] = $this->getLoginAttempts() + 1;
+    }
+
+    private function getLoginAttempts(): int
+    {
+        return $_SESSION['login_attempts'] ?? 0;
     }
 }
