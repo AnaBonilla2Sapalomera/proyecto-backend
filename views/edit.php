@@ -22,11 +22,11 @@ $content = $old['content'] ?? $article['content'];
     <h1>Editar article <?= htmlspecialchars($article['title']); ?></h1>
     <form action="/article/edit" method="post" class="form">
         <input type="hidden" name="id" value="<?= htmlspecialchars($article['id']); ?>">
-        <label>
+        <label class="textinput">
             <span>Títol</span>
             <input name="title" required value="<?= htmlspecialchars($title); ?>">
         </label>
-        <label>
+        <label class="textinput">
             <span>Contingut</span>
             <textarea name="content" required><?= htmlspecialchars($content); ?></textarea>
         </label>

@@ -25,7 +25,7 @@
     <?php } ?>
 
     <form action="/profile/edit" method="post" class="form">
-        <label>
+        <label class="textinput">
             Nom d'usuari
             <input
                 type="text"
@@ -37,7 +37,7 @@
             >
         </label>
 
-        <label>
+        <label class="textinput">
             Correu electrònic
             <input
                 type="email"

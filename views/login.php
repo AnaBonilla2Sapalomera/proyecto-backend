@@ -22,7 +22,7 @@
 
     <form action="/login" method="post" class="form">
 
-        <label>
+        <label class="textinput">
             Correu electrònic
             <input
                 type="text"
@@ -32,7 +32,7 @@
             >
         </label>
 
-        <label>
+        <label class="textinput">
             Contrasenya
             <input type="password" name="password" required>
         </label>

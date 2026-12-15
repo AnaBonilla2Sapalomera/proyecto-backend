@@ -19,7 +19,7 @@
     <h1>Recuperar la contrasenya</h1>
     <p>Introdueix el correu del teu compte i t'enviarem un enllaç per canviar-la.</p>
     <form action="/recover-password" method="post" class="form">
-        <label>
+        <label class="textinput">
             Correu electrònic
             <input type="email" name="email" autocomplete="email" required>
         </label>

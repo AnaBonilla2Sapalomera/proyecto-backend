@@ -21,7 +21,7 @@
 
     <form action="/register" method="post" class="form">
 
-        <label>
+        <label class="textinput">
             Nom d'usuari
             <input
                 type="text"
@@ -32,7 +32,7 @@
             >
         </label>
 
-        <label>
+        <label class="textinput">
             Correu electrònic
             <input
                 type="email"
@@ -42,12 +42,12 @@
             >
         </label>
 
-        <label>
+        <label class="textinput">
             Contrasenya
             <input type="password" name="password" autocomplete="new-password" required>
         </label>
 
-        <label>
+        <label class="textinput">
             Confirmar contrasenya
             <input type="password" name="confirmPassword" autocomplete="new-password" required>
         </label>

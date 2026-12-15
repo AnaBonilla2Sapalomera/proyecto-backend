@@ -19,11 +19,11 @@
     <h1>Canviar la contrasenya</h1>
     <form action="/reset-password" method="post" class="form">
         <input type="hidden" name="token" value="<?= htmlspecialchars($token); ?>">
-        <label>
+        <label class="textinput">
             Nova contrasenya
             <input type="password" name="password" autocomplete="new-password" required>
         </label>
-        <label>
+        <label class="textinput">
             Confirmar contrasenya
             <input type="password" name="confirmPassword" autocomplete="new-password" required>
         </label>

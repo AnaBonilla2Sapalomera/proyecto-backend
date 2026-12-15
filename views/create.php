@@ -19,7 +19,7 @@
     <?php require 'nav.php'; ?>
     <h1>Crear article</h1>
     <form action="/article/create" method="post" class="form">
-        <label>
+        <label class="textinput">
             <span>Títol</span>
             <input
                 name="title"
@@ -27,7 +27,7 @@
                 value="<?= htmlspecialchars($old['title'] ?? ''); ?>"
             />
         </label>
-        <label>
+        <label class="textinput">
             <span>Contingut</span>
             <textarea name="content" required><?= htmlspecialchars($old['content'] ?? ''); ?></textarea>
         </label>
