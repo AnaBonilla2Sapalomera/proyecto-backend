@@ -22,13 +22,10 @@ use App\Models\UserModel;
 use App\Services\EmailService;
 use App\Services\ReCaptcha;
 use App\Services\RememberMeService;
-use Dotenv\Dotenv;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\Transport;
 
 // Carregar configuració
-
-Dotenv::createImmutable(dirname(__DIR__))->load();
 
 $GLOBALS['cfg'] = [
     'captcha' => require __DIR__ . '/../config/captcha.php',
