@@ -8,6 +8,7 @@
  * @var string            $direction
  * @var array<int, mixed> $articles
  * @var bool              $nextPageHasArticles
+ * @var string            $search
  */
 
 // Obtenir els paràmetres actuals de la URL
@@ -40,6 +41,16 @@ $nextDisabled = !$nextPageHasArticles;
 
     <form method="get" action="/">
         <input type="hidden" name="page" value="1">
+        <label>
+            Cerca articles:
+            <input
+                type="search"
+                name="search"
+                value="<?= htmlspecialchars($search); ?>"
+                placeholder="Títol o contingut"
+            >
+        </label>
+        <button type="submit">Cerca</button>
         <label>
             Articles per pàgina:
             <select name="per_page" onchange="this.form.submit()">
@@ -90,6 +101,9 @@ $nextDisabled = !$nextPageHasArticles;
             </tr>
         </thead>
         <tbody>
+            <?php if (empty($articles)) { ?>
+                <tr><td colspan="2">No s'han trobat articles.</td></tr>
+            <?php } ?>
             <?php foreach ($articles as $article) { ?>
                 <tr>
                     <td>

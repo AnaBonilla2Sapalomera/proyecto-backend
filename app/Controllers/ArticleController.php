@@ -58,7 +58,8 @@ class ArticleController
             return;
         }
 
-        $articles = $this->articleModel->getPaginated($page, $pageSize, $sort, $direction);
+        $search = trim($_GET['search'] ?? '');
+        $articles = $this->articleModel->getPaginated($page, $pageSize, $sort, $direction, $search);
 
         if (empty($articles) && $page > 1) {
             header('Location: /');
@@ -66,7 +67,7 @@ class ArticleController
             return;
         }
 
-        $nextPageHasArticles = $this->articleModel->pageHasItems($page + 1, $pageSize);
+        $nextPageHasArticles = $this->articleModel->pageHasItems($page + 1, $pageSize, $search);
 
         require __DIR__ . '/../../views/articles.php';
     }

@@ -29,6 +29,7 @@ class ArticleModel
         int $pageSize,
         string $sortColumn,
         string $sortDirection,
+        string $search = '',
     ): array {
         $allowedColumns = ['created_at', 'title'];
         $allowedDirections = ['ASC', 'DESC'];
@@ -52,6 +53,7 @@ class ArticleModel
         $sql = "
             SELECT id, user_id, title, content
             FROM articles
+            WHERE (:search_raw = '' OR title LIKE :search OR content LIKE :search)
             ORDER BY $sortColumn $sortDirection, id $sortDirection
             LIMIT :limit OFFSET :offset
         ";
@@ -59,6 +61,8 @@ class ArticleModel
         $statement = $this->connection->prepare($sql);
         $statement->bindValue(':limit', $pageSize, \PDO::PARAM_INT);
         $statement->bindValue(':offset', $offset, \PDO::PARAM_INT);
+        $statement->bindValue(':search_raw', $search);
+        $statement->bindValue(':search', '%' . $search . '%');
         $statement->execute();
 
         return $statement->fetchAll();
@@ -72,19 +76,22 @@ class ArticleModel
      *
      * @return bool si hi ha aquesta pàgina
      */
-    public function pageHasItems(int $page, int $pageSize): bool
+    public function pageHasItems(int $page, int $pageSize, string $search = ''): bool
     {
         $offset = ($page - 1) * $pageSize;
 
-        $sql = '
+        $sql = "
             SELECT id
             FROM articles
+            WHERE (:search_raw = '' OR title LIKE :search OR content LIKE :search)
             ORDER BY id DESC
             LIMIT 1 OFFSET :offset
-        ';
+        ";
 
         $statement = $this->connection->prepare($sql);
         $statement->bindValue(':offset', $offset, \PDO::PARAM_INT);
+        $statement->bindValue(':search_raw', $search);
+        $statement->bindValue(':search', '%' . $search . '%');
         $statement->execute();
 
         return $statement->fetch() !== false;
