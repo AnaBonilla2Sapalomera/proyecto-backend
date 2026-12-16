@@ -1,0 +1,9 @@
+{
+    "scripts": {
+        "watch": "tailwindcss -i './resources/css/input.css' -o './public/style.css' --watch"
+    },
+    "dependencies": {
+        "@tailwindcss/cli": "^4.3.5",
+        "tailwindcss": "^4.3.5"
+    }
+}
