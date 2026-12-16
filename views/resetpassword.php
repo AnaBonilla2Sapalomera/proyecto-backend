@@ -38,6 +38,6 @@
         </div>
     </main>
 
-    <?php require "parts/footer.php" ?>º
+    <?php require 'parts/footer.php'; ?>º
 </body>
 </html>

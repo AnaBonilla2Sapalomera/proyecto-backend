@@ -57,6 +57,6 @@
         </div>
     </main>
 
-    <?php require "parts/footer.php" ?>
+    <?php require 'parts/footer.php'; ?>
 </body>
 </html>
