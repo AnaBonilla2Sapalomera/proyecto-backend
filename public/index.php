@@ -20,6 +20,7 @@ use App\Models\ArticleModel;
 use App\Models\RememberTokenModel;
 use App\Models\UserModel;
 use App\Services\EmailService;
+use App\Services\ImageService;
 use App\Services\ReCaptcha;
 use App\Services\RememberMeService;
 use Symfony\Component\Mailer\Mailer;
@@ -50,8 +51,9 @@ $mailer = new Mailer($mailTransport);
 $emailService = new EmailService($mailer);
 $captcha = new ReCaptcha();
 $rememberMeService = new RememberMeService($rememberTokenModel);
+$imageService = new ImageService();
 
-$articleController = new ArticleController($articleModel, $session, $flash);
+$articleController = new ArticleController($articleModel, $session, $flash, $imageService);
 $authController = new AuthController($userModel, $rememberMeService, $session, $flash, $captcha);
 $passwordRecoveryController = new PasswordRecoveryController($userModel, $emailService, $flash);
 $profileController = new ProfileController($userModel, $session, $flash);

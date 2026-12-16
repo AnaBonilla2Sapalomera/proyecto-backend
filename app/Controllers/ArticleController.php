@@ -10,6 +10,7 @@ use App\Core\Flash;
 use App\Core\Session;
 use App\Functions\Validator;
 use App\Models\ArticleModel;
+use App\Services\ImageService;
 
 /**
  * Gestiona les accions relacionades amb els articles.
@@ -27,6 +28,7 @@ class ArticleController
         private ArticleModel $articleModel,
         private Session $session,
         private Flash $flash,
+        private ImageService $imageService,
     ) {}
 
     /**
@@ -134,7 +136,24 @@ class ArticleController
             return;
         }
 
-        $this->articleModel->create($userId, $title, $content);
+        try {
+            $filename = $this->imageService->upload($_FILES['medal'] ?? []);
+        } catch (\RuntimeException $e) {
+            $this->flash->set('error', $e->getMessage());
+            $this->flash->set('old', $old);
+
+            header('Location: /article/create');
+
+            return;
+        }
+
+        // Crear l'article
+        $this->articleModel->create(
+            $userId,
+            $title,
+            $content,
+            $filename
+        );
 
         header('Location: /');
     }

@@ -52,7 +52,7 @@ class AuthController
         $username = trim($_POST['username'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
-        $confirmPassword = $_POST['confirmPassword'] ?? '';
+        $confirmPassword = $_POST['password-confirmation'] ?? '';
         $rememberMe = $_POST['rememberme'] ?? '';
 
         $old = [

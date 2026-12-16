@@ -51,7 +51,7 @@ class ArticleModel
         $offset = ($page - 1) * $pageSize;
 
         $sql = "
-            SELECT id, user_id, title, content
+            SELECT id, user_id, title, content, image
             FROM articles
             WHERE (:search_raw = '' OR title LIKE :search OR content LIKE :search)
             ORDER BY $sortColumn $sortDirection, id $sortDirection
@@ -107,7 +107,7 @@ class ArticleModel
     public function getById(int $id): ?object
     {
         $sql = '
-            SELECT id, user_id, title, content
+            SELECT id, user_id, title, content, image
             FROM articles
             WHERE id = :id
         ';
@@ -127,11 +127,11 @@ class ArticleModel
      *
      * @return bool si s'ha creat
      */
-    public function create(int $userId, string $title, string $content): bool
+    public function create(int $userId, string $title, string $content, string $image): bool
     {
         $sql = '
-            INSERT INTO articles (user_id, title, content)
-            VALUES (:user_id, :title, :content)
+            INSERT INTO articles (user_id, title, content, image)
+            VALUES (:user_id, :title, :content, :image)
         ';
 
         $statement = $this->connection->prepare($sql);
@@ -140,6 +140,7 @@ class ArticleModel
             ':user_id' => $userId,
             ':title' => $title,
             ':content' => $content,
+            ':image' => $image,
         ]);
     }
 

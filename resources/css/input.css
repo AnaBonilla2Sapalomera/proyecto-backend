@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Changa+One&display=swap');
+@import "tailwindcss";
+
+@source "../../views";
+
+@theme {
+	--font-changa-one: "Changa One", sans-serif;
+
+	--color-accent: #ffca0d;
+	--color-secondary: #32b6e9;
+	--color-danger: #e8232a;
+
+	--color-light: #fafafa;
+	--color-background: #020617;
+
+	--color-gray-light: #334155;
+	--color-gray-dark: #0f172a;
+}
+
+@utility button {
+	@apply block cursor-pointer rounded-xl border-2 border-black bg-linear-to-b from-accent to-accent/80 px-8 py-1.5 font-changa-one text-shadow-xs/100 shadow/100 hover:brightness-110;
+}
+
+@utility button-danger {
+	@apply block cursor-pointer rounded-xl border-2 border-black bg-linear-to-b from-danger to-danger/80 px-8 py-1.5 font-changa-one text-shadow-xs/100 shadow/100 hover:brightness-110;
+}
+
+@utility text-input {
+    @apply block rounded-xl border border-black bg-linear-to-b from-slate-700 to-slate-900 px-6 py-1.5 font-bold shadow/100 placeholder:text-light/50 hover:brightness-110;
+
+}
