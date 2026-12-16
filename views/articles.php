@@ -2,13 +2,13 @@
 /**
  * @author Ana Bonilla Vilà
  *
- * @var int               $page
- * @var int               $pageSize
- * @var string            $sort
- * @var string            $direction
- * @var array<int, mixed> $articles
- * @var bool              $nextPageHasArticles
- * @var string            $search
+ * @var int           $page
+ * @var int           $pageSize
+ * @var string        $sort
+ * @var string        $direction
+ * @var array<object> $articles
+ * @var bool          $nextPageHasArticles
+ * @var string        $search
  */
 
 // Obtenir els paràmetres actuals de la URL
@@ -107,12 +107,12 @@ $nextDisabled = !$nextPageHasArticles;
             <?php foreach ($articles as $article) { ?>
                 <tr>
                     <td>
-                        <a href="/article?id=<?= htmlspecialchars($article['id']); ?>">
-                            <?= htmlspecialchars($article['id']); ?>
+                        <a href="/article?id=<?= htmlspecialchars($article->id); ?>">
+                            <?= htmlspecialchars($article->id); ?>
                         </a>
                     </td>                    <td>
-                        <a href="/article?id=<?= htmlspecialchars($article['id']); ?>">
-                            <?= htmlspecialchars($article['title']); ?>
+                        <a href="/article?id=<?= htmlspecialchars($article->id); ?>">
+                            <?= htmlspecialchars($article->title); ?>
                         </a>
                     </td>
                 </tr>

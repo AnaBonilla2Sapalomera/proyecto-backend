@@ -91,10 +91,10 @@ class AuthController
         }
 
         $user = $this->userModel->findByEmail($email);
-        $this->session->login($user['id'], $user['username'], $user['is_admin']);
+        $this->session->login($user->id, $user->username, $user->is_admin);
 
         if ($rememberMe === 'on') {
-            $this->rememberMe->create($user['id']);
+            $this->rememberMe->create($user->id);
         } else {
             $this->rememberMe->destroy();
         }
@@ -148,7 +148,7 @@ class AuthController
 
         $user = $this->userModel->findByEmail($email);
 
-        if (!$user || !password_verify($password, $user['password'])) {
+        if (!$user || !password_verify($password, $user->password)) {
             $this->setLoginError(
                 "L'adreça electrònica o la contrasenya són incorrectes.",
                 $old,
@@ -157,10 +157,10 @@ class AuthController
             return;
         }
 
-        $this->session->login($user['id'], $user['username'], $user['is_admin']);
+        $this->session->login($user->id, $user->username, $user->is_admin);
 
         if ($rememberMe === 'on') {
-            $this->rememberMe->create($user['id']);
+            $this->rememberMe->create($user->id);
         } else {
             $this->rememberMe->destroy();
         }

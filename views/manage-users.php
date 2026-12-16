@@ -2,8 +2,8 @@
 /**
  * @author Ana Bonilla Vilà
  *
- * @var array<int, mixed> $users
- * @var ?string           $error
+ * @var array<object> $users
+ * @var ?string       $error
  */
 ?>
 
@@ -35,13 +35,13 @@
         <tbody>
             <?php foreach ($users as $user) { ?>
                 <tr>
-                    <td><?= htmlspecialchars($user['id']); ?></td>
-                    <td><?= htmlspecialchars($user['username']); ?></td>
-                    <td><?= htmlspecialchars($user['email']); ?></td>
+                    <td><?= htmlspecialchars($user->id); ?></td>
+                    <td><?= htmlspecialchars($user->username); ?></td>
+                    <td><?= htmlspecialchars($user->email); ?></td>
                     <td>
-                        <?php if (!$user['is_admin']) { ?>
+                        <?php if (!$user->is_admin) { ?>
                             <form action="/users/delete" method="post">
-                                <input type="hidden" name="id" value="<?= htmlspecialchars($user['id']); ?>">
+                                <input type="hidden" name="id" value="<?= htmlspecialchars($user->id); ?>">
                                 <button class="link">Esborrar</button>
                             </form>
                         <?php }?>

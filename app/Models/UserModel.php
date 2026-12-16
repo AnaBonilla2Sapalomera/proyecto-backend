@@ -19,7 +19,7 @@ class UserModel
     /**
      * Cerca tots els usuaris de la base de dades.
      *
-     * @return array<int, array<string, mixed>> llista de tots els usuaris
+     * @return array<object> llista de tots els usuaris
      */
     public function findAll(): array
     {
@@ -96,9 +96,9 @@ class UserModel
      *
      * @param string $email correu electrònic que es vol cercar
      *
-     * @return array<string, mixed>|null dades de l'usuari
+     * @return object|null dades de l'usuari
      */
-    public function findByEmail(string $email): ?array
+    public function findByEmail(string $email): ?object
     {
         $stmt = $this->connection->prepare(
             'SELECT id, username, email, password, is_admin FROM users WHERE email = :email',
@@ -111,9 +111,9 @@ class UserModel
     /**
      * Cerca les dades editables d'un usuari pel seu identificador.
      *
-     * @return array<string, mixed>|null dades bàsiques de l'usuari
+     * @return object|null dades bàsiques de l'usuari
      */
-    public function findById(int $userId): ?array
+    public function findById(int $userId): ?object
     {
         $stmt = $this->connection->prepare(
             'SELECT id, username, email, is_admin FROM users WHERE id = :id',

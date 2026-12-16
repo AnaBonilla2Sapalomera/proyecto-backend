@@ -60,7 +60,7 @@ class RememberMeService
             return null;
         }
 
-        $userId = $rememberToken['user_id'];
+        $userId = $rememberToken->user_id;
         $this->rotate($userId);
 
         return $userId;

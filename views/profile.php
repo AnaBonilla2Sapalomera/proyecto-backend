@@ -2,7 +2,7 @@
 /**
  * @author Ana Bonilla Vilà
  *
- * @var array<string, mixed>  $user
+ * @var object                $user
  * @var ?string               $error
  * @var ?string               $notice
  * @var array<string, string> $old
@@ -32,7 +32,7 @@
                 name="username"
                 maxlength="100"
                 autocomplete="username"
-                value="<?= htmlspecialchars($old['username'] ?? $user['username']); ?>"
+                value="<?= htmlspecialchars($old['username'] ?? $user->username); ?>"
                 required
             >
         </label>
@@ -44,7 +44,7 @@
                 name="email"
                 maxlength="255"
                 autocomplete="email"
-                value="<?= htmlspecialchars($old['email'] ?? $user['email']); ?>"
+                value="<?= htmlspecialchars($old['email'] ?? $user->email); ?>"
                 required
             >
         </label>

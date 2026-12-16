@@ -22,7 +22,7 @@ class ArticleModel
      * @param int $page     número de pàgina que es vol consultar
      * @param int $pageSize articles per pàgina
      *
-     * @return array<int, mixed> articles de la pàgina actual
+     * @return array<object> articles de la pàgina actual
      */
     public function getPaginated(
         int $page,
@@ -102,9 +102,9 @@ class ArticleModel
      *
      * @param int $id identificador de l'article
      *
-     * @return array|false L'article o false
+     * @return object|null L'article o false
      */
-    public function getById(int $id): array|false
+    public function getById(int $id): ?object
     {
         $sql = '
             SELECT id, user_id, title, content
@@ -115,7 +115,7 @@ class ArticleModel
         $statement = $this->connection->prepare($sql);
         $statement->execute([':id' => $id]);
 
-        return $statement->fetch();
+        return $statement->fetch() ?: null;
     }
 
     /**

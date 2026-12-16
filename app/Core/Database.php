@@ -35,7 +35,7 @@ class Database
 
                 $this->connection->setAttribute(
                     \PDO::ATTR_DEFAULT_FETCH_MODE,
-                    \PDO::FETCH_ASSOC,
+                    \PDO::FETCH_OBJ,
                 );
             } catch (\PDOException $e) {
                 error_log($e->getMessage());

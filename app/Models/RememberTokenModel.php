@@ -43,9 +43,9 @@ class RememberTokenModel
      *
      * @param string $tokenHash hash del token a cercar
      *
-     * @return array|null dades del token o null si no existeix
+     * @return object|null dades del token o null si no existeix
      */
-    public function findByHash(string $tokenHash): ?array
+    public function findByHash(string $tokenHash): ?object
     {
         $sql = '
             SELECT user_id, token_hash, expires_at

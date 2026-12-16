@@ -42,6 +42,6 @@ class AuthMiddleware
             return;
         }
 
-        $this->session->login($user['id'], $user['username'], $user['is_admin']);
+        $this->session->login($user->id, $user->username, $user->is_admin);
     }
 }

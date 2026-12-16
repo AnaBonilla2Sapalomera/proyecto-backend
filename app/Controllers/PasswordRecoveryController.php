@@ -57,7 +57,7 @@ class PasswordRecoveryController
             $token = bin2hex(random_bytes(32));
             $expiresAt = gmdate('Y-m-d H:i:s', time() + 3600);
             $this->userModel->storePasswordResetToken(
-                $user['id'],
+                $user->id,
                 hash('sha256', $token),
                 $expiresAt,
             );
@@ -67,7 +67,7 @@ class PasswordRecoveryController
                 . urlencode($token);
             $message
                 = '<p>Hola '
-                . htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8')
+                . htmlspecialchars($user->username, ENT_QUOTES, 'UTF-8')
                 . ',</p>'
                 . '<p>Hem rebut una sol·licitud per canviar la contrasenya del teu compte. '
                 . '<a href="'
@@ -76,14 +76,14 @@ class PasswordRecoveryController
                 . "<p>L'enllaç caduca d'aquí a una hora. Si no has demanat aquest canvi, ignora aquest correu.</p>";
             if (
                 !$this->emailService->sendEmail(
-                    $user['email'],
+                    $user->email,
                     'Recuperar la contrasenya',
                     $message,
                 )
             ) {
                 error_log(
                     "No s'ha pogut enviar el correu de recuperació per a l'usuari "
-                        . $user['id'],
+                        . $user->id,
                 );
             }
         }
