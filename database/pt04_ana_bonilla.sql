@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS `password_resets` (
 
 CREATE TABLE IF NOT EXISTS `articles` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `user_id` INT NOT NULL,
+    `user_id` INT,
     `title` VARCHAR(255) NOT NULL,
     `content` TEXT NOT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS `articles` (
     CONSTRAINT `fk_articles_users`
         FOREIGN KEY (`user_id`)
         REFERENCES `users` (`id`)
-        ON DELETE CASCADE
+        ON DELETE SET NULL
         ON UPDATE CASCADE,
 
     INDEX `idx_articles_user_id` (`user_id`)
