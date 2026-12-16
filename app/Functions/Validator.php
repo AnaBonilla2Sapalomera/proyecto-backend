@@ -31,7 +31,7 @@ class Validator
             return 'Les contrasenyes no coincideixen.';
         }
         if (!self::passwordStrength($password)) {
-            return 'La contrasenya ha de tenir com a mínim 10 caràcters, lletres majúscules i minúscules, números i símbols.';
+            return 'La contrasenya ha de tenir com a mínim 8 caràcters, lletres majúscules i minúscules, números i símbols.';
         }
 
         return null;
@@ -75,7 +75,7 @@ class Validator
 
         return self::passwordStrength($password)
             ? null
-            : 'La contrasenya ha de tenir com a mínim 10 caràcters, lletres majúscules i minúscules, números i símbols.';
+            : 'La contrasenya ha de tenir com a mínim 8 caràcters, lletres majúscules i minúscules, números i símbols.';
     }
 
     /** @return string|null missatge d'error o null si les dades són vàlides */
@@ -152,7 +152,7 @@ class Validator
      */
     public static function passwordStrength(string $password): bool
     {
-        return strlen($password) >= 10
+        return strlen($password) >= 8
             && preg_match('/[A-Z]/', $password) === 1
             && preg_match('/[a-z]/', $password) === 1
             && preg_match('/[0-9]/', $password) === 1
