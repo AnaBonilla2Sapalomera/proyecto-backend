@@ -23,6 +23,7 @@ class ArticleController
      * @param ArticleModel $articleModel model que consulta i modifica els articles
      * @param Session      $session      servei que comprova l'estat de la sessió
      * @param Flash        $flash        servei que desa missatges temporals per als formularis
+     * @param ImageService $imageService servei que gestiona les imatges dels articles
      */
     public function __construct(
         private ArticleModel $articleModel,
