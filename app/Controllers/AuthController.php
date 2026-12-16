@@ -8,10 +8,11 @@ namespace App\Controllers;
 
 use App\Core\Flash;
 use App\Core\Session;
-use App\Functions\Validator;
 use App\Models\UserModel;
 use App\Services\CaptchaInterface;
 use App\Services\RememberMeService;
+use App\Validators\LoginValidator;
+use App\Validators\RegisterValidator;
 
 /**
  * Gestiona el registre, l'inici de sessió i el tancament de sessió.
@@ -61,7 +62,7 @@ class AuthController
             'rememberme' => $rememberMe,
         ];
 
-        $validationError = Validator::registrationError(
+        $validationError = RegisterValidator::registrationError(
             $username,
             $email,
             $password,
@@ -129,7 +130,7 @@ class AuthController
             'rememberme' => $rememberMe,
         ];
 
-        $validationError = Validator::loginError($email, $password);
+        $validationError = LoginValidator::loginError($email, $password);
         if ($validationError !== null) {
             $this->setLoginError($validationError, $old);
 

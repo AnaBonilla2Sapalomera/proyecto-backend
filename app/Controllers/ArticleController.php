@@ -8,9 +8,9 @@ namespace App\Controllers;
 
 use App\Core\Flash;
 use App\Core\Session;
-use App\Functions\Validator;
 use App\Models\ArticleModel;
 use App\Services\ImageService;
+use App\Validators\ArticleValidator;
 
 /**
  * Gestiona les accions relacionades amb els articles.
@@ -127,7 +127,7 @@ class ArticleController
             'content' => $content,
         ];
 
-        $validationError = Validator::articleError($title, $content);
+        $validationError = ArticleValidator::articleError($title, $content);
         if ($validationError !== null) {
             $this->flash->set('error', $validationError);
             $this->flash->set('old', $old);
@@ -208,7 +208,7 @@ class ArticleController
 
         $old = ['title' => $title, 'content' => $content];
 
-        $validationError = Validator::articleError($title, $content);
+        $validationError = ArticleValidator::articleError($title, $content);
         if ($validationError !== null) {
             $this->flash->set('error', $validationError);
             $this->flash->set('old', $old);

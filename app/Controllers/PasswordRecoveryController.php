@@ -7,9 +7,10 @@
 namespace App\Controllers;
 
 use App\Core\Flash;
-use App\Functions\Validator;
 use App\Models\UserModel;
 use App\Services\EmailService;
+use App\Validators\BaseValidator;
+use App\Validators\ResetPasswordValidator;
 
 /**
  * Gestiona la recuperació i el canvi de contrasenya.
@@ -45,7 +46,7 @@ class PasswordRecoveryController
     public function requestPasswordRecovery(): void
     {
         $email = trim($_POST['email'] ?? '');
-        if (!Validator::email($email)) {
+        if (!BaseValidator::email($email)) {
             $this->flash->set('error', 'Introdueix una adreça electrònica vàlida.');
             header('Location: /recover-password');
 
@@ -104,7 +105,7 @@ class PasswordRecoveryController
         $password = $_POST['password'] ?? '';
         $confirmPassword = $_POST['confirmPassword'] ?? '';
 
-        $validationError = Validator::resetPasswordError(
+        $validationError = ResetPasswordValidator::resetPasswordError(
             $token,
             $password,
             $confirmPassword,

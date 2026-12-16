@@ -8,8 +8,8 @@ namespace App\Controllers;
 
 use App\Core\Flash;
 use App\Core\Session;
-use App\Functions\Validator;
 use App\Models\UserModel;
+use App\Validators\ProfileValidator;
 
 /** Gestiona l'edició del perfil de l'usuari autenticat. */
 class ProfileController
@@ -65,7 +65,7 @@ class ProfileController
         $email = trim($_POST['email'] ?? '');
         $old = ['username' => $username, 'email' => $email];
 
-        $validationError = Validator::profileError($username, $email);
+        $validationError = ProfileValidator::profileError($username, $email);
         if ($validationError !== null) {
             $this->setError($validationError, $old);
 
