@@ -62,18 +62,8 @@ class PasswordRecoveryController
                 $expiresAt,
             );
 
-            $resetUrl
-                = 'http://localhost:8081/reset-password?token='
-                . urlencode($token);
-            $message
-                = '<p>Hola '
-                . htmlspecialchars($user->username, ENT_QUOTES, 'UTF-8')
-                . ',</p>'
-                . '<p>Hem rebut una sol·licitud per canviar la contrasenya del teu compte. '
-                . '<a href="'
-                . htmlspecialchars($resetUrl, ENT_QUOTES, 'UTF-8')
-                . '">Canvia-la aquí</a>.</p>'
-                . "<p>L'enllaç caduca d'aquí a una hora. Si no has demanat aquest canvi, ignora aquest correu.</p>";
+            $resetUrl = 'http://localhost:8081/reset-password?token=' . urlencode($token);
+            $message = require __DIR__ . '/../../views/mail/reset-password.php';
             if (
                 !$this->emailService->sendEmail(
                     $user->email,
