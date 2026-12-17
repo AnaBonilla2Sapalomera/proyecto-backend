@@ -13,25 +13,20 @@ use App\Services\CaptchaInterface;
 use App\Services\RememberMeService;
 use App\Validators\LoginValidator;
 use App\Validators\RegisterValidator;
+use Latte\Engine as Latte;
 
 /**
  * Gestiona el registre, l'inici de sessió i el tancament de sessió.
  */
 class AuthController
 {
-    /**
-     * Inicialitza les dependències del controlador.
-     *
-     * @param UserModel $userModel model que consulta i desa els usuaris
-     * @param Session   $session   servei que gestiona la sessió de l'usuari
-     * @param Flash     $flash     servei que desa missatges temporals per als formularis
-     */
     public function __construct(
         private UserModel $userModel,
         private RememberMeService $rememberMe,
         private Session $session,
         private Flash $flash,
         private CaptchaInterface $captcha,
+        private Latte $latte,
     ) {}
 
     /**
@@ -39,10 +34,10 @@ class AuthController
      */
     public function showRegister(): void
     {
-        $error = $this->flash->get('error');
-        $old = $this->flash->get('old', []);
-
-        require __DIR__ . '/../../views/register.php';
+        $this->latte->render('register.latte', [
+            'error' => $this->flash->get('error'),
+            'old' => $this->flash->get('old', []),
+        ]);
     }
 
     /**
@@ -108,12 +103,13 @@ class AuthController
      */
     public function showLogin(): void
     {
-        $error = $this->flash->get('error');
-        $notice = $this->flash->get('notice');
-        $old = $this->flash->get('old', []);
-        $showCaptcha = $this->getLoginAttempts() >= 3;
-
-        require __DIR__ . '/../../views/login.php';
+        $this->latte->render('login.latte', [
+            'error' => $this->flash->get('error'),
+            'notice' => $this->flash->get('notice'),
+            'old' => $this->flash->get('old', []),
+            'showCaptcha' => $this->getLoginAttempts() >= 3,
+            'siteKey' => $GLOBALS['cfg']['captcha']['site_key'],
+        ]);
     }
 
     /**

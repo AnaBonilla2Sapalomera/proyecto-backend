@@ -1,0 +1,35 @@
+{layout '_layout.latte'}
+
+{block title}Editar medalla {$article->title}{/block}
+
+{block content}
+    <div class="m-auto mb-8 w-full max-w-290 flex-1 px-4 flex flex-col items-center">
+        <h1 class="mt-16 mb-8 text-4xl font-semibold">Editar medalla {$article->title}</h1>
+        <form action="/article/edit" method="post" class="flex flex-col">
+            <input type="hidden" name="id" value="{$article->id}">
+            <label>
+                <span class="sr-only">Títol</span>
+                <input name="title" required value="{$old['title'] ?? $article->title}" placeholder="Títol" class="text-input w-120">
+            </label>
+            <label class="mt-10">
+                <span class="sr-only">Descripció</span>
+                <textarea
+                    name="content"
+                    required
+                    class="text-input text-2xl resize-none h-52 w-120"
+                    placeholder="Descripció"
+                >{$old['content'] ?? $article->content}</textarea>
+            </label>
+            {if $error !== null}
+                <p class="mt-4 text-red-400" role="alert">Error: {$error}</p>
+            {/if}
+            <button type="submit" class="button text-2xl mt-10">Desar els canvis</button>
+            <a
+                class="mt-4 self-center text-accent hover:underline"
+                href="/article?id={$article->id}"
+            >
+                ← Cancel·lar
+            </a>
+        </form>
+    </div>
+{/block}

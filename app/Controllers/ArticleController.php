@@ -11,6 +11,7 @@ use App\Core\Session;
 use App\Models\ArticleModel;
 use App\Services\ImageService;
 use App\Validators\ArticleValidator;
+use Latte\Engine as Latte;
 
 /**
  * Gestiona les accions relacionades amb els articles.
@@ -30,6 +31,7 @@ class ArticleController
         private Session $session,
         private Flash $flash,
         private ImageService $imageService,
+        private Latte $latte,
     ) {}
 
     /**
@@ -72,7 +74,15 @@ class ArticleController
 
         $nextPageHasArticles = $this->articleModel->pageHasItems($page + 1, $pageSize, $search);
 
-        require __DIR__ . '/../../views/articles.php';
+        $this->latte->render('articles.latte', [
+            'articles' => $articles,
+            'pageSize' => $pageSize,
+            'sort' => $sort,
+            'direction' => $direction,
+            'search' => $search,
+            'page' => $page,
+            'nextPageHasArticles' => $nextPageHasArticles,
+        ]);
     }
 
     /**
@@ -88,7 +98,9 @@ class ArticleController
             return;
         }
 
-        require __DIR__ . '/../../views/article.php';
+        $this->latte->render('article.latte', [
+            'article' => $article,
+        ]);
     }
 
     /**
@@ -102,10 +114,10 @@ class ArticleController
             return;
         }
 
-        $error = $this->flash->get('error');
-        $old = $this->flash->get('old', []);
-
-        require __DIR__ . '/../../views/create.php';
+        $this->latte->render('create.latte', [
+            'error' => $this->flash->get('error'),
+            'old' => $this->flash->get('old', []),
+        ]);
     }
 
     /**
@@ -179,9 +191,11 @@ class ArticleController
             return;
         }
 
-        $error = $this->flash->get('error');
-        $old = $this->flash->get('old', []);
-        require __DIR__ . '/../../views/edit.php';
+        $this->latte->render('edit.latte', [
+            'article' => $article,
+            'error' => $this->flash->get('error'),
+            'old' => $this->flash->get('old', []),
+        ]);
     }
 
     /**

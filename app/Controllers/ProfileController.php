@@ -10,21 +10,16 @@ use App\Core\Flash;
 use App\Core\Session;
 use App\Models\UserModel;
 use App\Validators\ProfileValidator;
+use Latte\Engine as Latte;
 
 /** Gestiona l'edició del perfil de l'usuari autenticat. */
 class ProfileController
 {
-    /**
-     * Inicialitza les dependències del perfil.
-     *
-     * @param UserModel $userModel model que consulta i modifica els usuaris
-     * @param Session   $session   servei que gestiona l'estat de la sessió
-     * @param Flash     $flash     servei que desa missatges temporals per als formularis
-     */
     public function __construct(
         private UserModel $userModel,
         private Session $session,
         private Flash $flash,
+        private Latte $latte,
     ) {}
 
     /** Mostra el formulari d'edició del perfil. */
@@ -44,11 +39,12 @@ class ProfileController
             return;
         }
 
-        $error = $this->flash->get('error');
-        $notice = $this->flash->get('notice');
-        $old = $this->flash->get('old', []);
-
-        require __DIR__ . '/../../views/profile.php';
+        $this->latte->render('profile.latte', [
+            'user' => $user,
+            'error' => $this->flash->get('error'),
+            'notice' => $this->flash->get('notice'),
+            'old' => $this->flash->get('old', []),
+        ]);
     }
 
     /** Valida i desa els canvis del perfil. */

@@ -9,11 +9,19 @@ namespace App\Controllers;
 use App\Core\Flash;
 use App\Core\Session;
 use App\Models\UserModel;
+use Latte\Engine as Latte;
 
+/** Gestiona la pàgina de gestió d'usuaris. */
 class UserController
 {
-    public function __construct(private UserModel $userModel, private Session $session, private Flash $flash) {}
+    public function __construct(
+        private UserModel $userModel,
+        private Session $session,
+        private Flash $flash,
+        private Latte $latte,
+    ) {}
 
+    /** Mostra la pàgina de gestió d'usuaris. */
     public function showManage(): void
     {
         if (!$this->session->isLoggedIn()) {
@@ -28,9 +36,10 @@ class UserController
             return;
         }
 
-        $users = $this->userModel->findAll();
-        $error = $this->flash->get('error');
-        require __DIR__ . '/../../views/manage-users.php';
+        $this->latte->render('manage-users.latte', [
+            'users' => $this->userModel->findAll(),
+            'error' => $this->flash->get('error'),
+        ]);
     }
 
     public function deleteUser(): void

@@ -1,0 +1,46 @@
+{layout '_layout.latte'}
+
+{block title}Medalla {$article->title}{/block}
+
+{block content}
+    <div class="m-auto w-full max-w-290 flex-1 px-4 py-16">
+        <div class="flex flex-col gap-10 md:flex-row md:gap-12">
+            <div class="flex w-full flex-col items-center gap-6 md:w-80 md:shrink-0">
+                <img
+                    src="/uploads/{$article->image}"
+                    alt=""
+                    class="w-full max-w-60 aspect-square object-contain"
+                >
+                <div class="flex w-full flex-col gap-3">
+                    {if
+                        getSession()->isLoggedIn()
+                        && (getSession()->isAdmin() || getSession()->getUserId() == $article->user_id)
+                    }
+                        <a
+                            href="/article/edit?id={$article->id}"
+                            class="button text-center"
+                        >
+                            ✏️ Editar medalla
+                        </a>
+                        <form action="/article/delete" method="post">
+                            <input type="hidden" name="id" value="{$article->id}">
+                            <button type="submit" class="button-danger w-full">🗑️ Eliminar medalla</button>
+                        </form>
+                    {/if}
+                </div>
+            </div>
+            <div class="flex flex-1 flex-col gap-6">
+                <header>
+                    <h1 class="text-4xl font-semibold">
+                        {$article->title}
+                    </h1>
+                </header>
+                <section>
+                    <blockquote class="text-lg leading-relaxed text-slate-200">
+                        {$article->content|breakLines}
+                    </blockquote>
+                </section>
+            </div>
+        </div>
+    </div>
+{/block}

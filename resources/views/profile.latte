@@ -1,0 +1,47 @@
+{layout '_layout.latte'}
+
+{block title}Editar perfil{/block}
+
+{block content}
+    <div class="m-auto mb-8 w-full max-w-290 flex-1 px-4 flex flex-col items-center">
+        <h1 class="mt-16 mb-8 text-4xl font-semibold">Editar perfil</h1>
+        <form action="/profile/edit" method="post" class="flex w-full max-w-120 flex-col">
+            <label>
+                <span class="sr-only">Nom d'usuari</span>
+                <input
+                    type="text"
+                    name="username"
+                    maxlength="100"
+                    autocomplete="username"
+                    value="{$old['username'] ?? $user->username}"
+                    placeholder="Nom d'usuari"
+                    class="text-input text-2xl w-full"
+                    required
+                >
+            </label>
+
+            <label class="mt-6">
+                <span class="sr-only">Correu electrònic</span>
+                <input
+                    type="email"
+                    name="email"
+                    maxlength="255"
+                    autocomplete="email"
+                    value="{$old['email'] ?? $user->email}"
+                    placeholder="Correu electrònic"
+                    class="text-input text-2xl w-full"
+                    required
+                >
+            </label>
+
+            {if $error !== null}
+                <p class="mt-4 text-red-400" role="alert">{$error}</p>
+            {/if}
+            {if $notice !== null}
+                <p class="mt-4 text-green-400" role="status">{$notice}</p>
+            {/if}
+
+            <button type="submit" class="button text-2xl mt-10">Desar els canvis</button>
+        </form>
+    </div>
+{/block}

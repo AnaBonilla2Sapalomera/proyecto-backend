@@ -11,23 +11,18 @@ use App\Models\UserModel;
 use App\Services\EmailService;
 use App\Validators\BaseValidator;
 use App\Validators\ResetPasswordValidator;
+use Latte\Engine as Latte;
 
 /**
  * Gestiona la recuperació i el canvi de contrasenya.
  */
 class PasswordRecoveryController
 {
-    /**
-     * Inicialitza les dependències de recuperació de contrasenya.
-     *
-     * @param UserModel    $userModel    model que consulta i modifica els usuaris
-     * @param EmailService $emailService servei que envia els correus de recuperació
-     * @param Flash        $flash        servei que desa missatges temporals per als formularis
-     */
     public function __construct(
         private UserModel $userModel,
         private EmailService $emailService,
         private Flash $flash,
+        private Latte $latte,
     ) {}
 
     /**
@@ -35,9 +30,10 @@ class PasswordRecoveryController
      */
     public function showRecoverPassword(): void
     {
-        $error = $this->flash->get('error');
-        $notice = $this->flash->get('notice');
-        require __DIR__ . '/../../views/recoverpassword.php';
+        $this->latte->render('recover-password.latte', [
+            'error' => $this->flash->get('error'),
+            'notice' => $this->flash->get('notice'),
+        ]);
     }
 
     /**
@@ -63,8 +59,10 @@ class PasswordRecoveryController
                 $expiresAt,
             );
 
-            $resetUrl = 'http://localhost:8081/reset-password?token=' . urlencode($token);
-            $message = require __DIR__ . '/../../views/mail/reset-password.php';
+            $message = $this->latte->renderToString('mail/reset-password.latte', [
+                'user' => $user,
+                'resetUrl' => 'http://localhost:8081/reset-password?token=' . urlencode($token),
+            ]);
             if (
                 !$this->emailService->sendEmail(
                     $user->email,
@@ -91,9 +89,10 @@ class PasswordRecoveryController
      */
     public function showResetPassword(): void
     {
-        $error = $this->flash->get('error');
-        $token = $_GET['token'] ?? '';
-        require __DIR__ . '/../../views/resetpassword.php';
+        $this->latte->render('reset-password.latte', [
+            'token' => $_GET['token'] ?? '',
+            'error' => $this->flash->get('error'),
+        ]);
     }
 
     /**

@@ -23,15 +23,19 @@ use App\Services\EmailService;
 use App\Services\ImageService;
 use App\Services\ReCaptcha;
 use App\Services\RememberMeService;
+use Latte\Engine as Latte;
+use Latte\Loaders\FileLoader;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\Transport;
 
 // Carregar configuració
 
+$baseDir = dirname(__DIR__);
+
 $GLOBALS['cfg'] = [
-    'captcha' => require __DIR__ . '/../config/captcha.php',
-    'database' => require __DIR__ . '/../config/database.php',
-    'mail' => require __DIR__ . '/../config/mail.php',
+    'captcha' => require $baseDir . '/config/captcha.php',
+    'database' => require $baseDir . '/config/database.php',
+    'mail' => require $baseDir . '/config/mail.php',
 ];
 
 // Instanciar classes
@@ -46,18 +50,24 @@ $rememberTokenModel = new RememberTokenModel($connection);
 $flash = new Flash();
 $session = new Session();
 
+$latte = new Latte();
+$latte->setCacheDirectory(sys_get_temp_dir() . '/latte');
+$latte->setLoader(new FileLoader($baseDir . '/resources/views'));
+$latte->addFunction('getSession', fn () => $session);
+
 $mailTransport = Transport::fromDsn($GLOBALS['cfg']['mail']['dsn']);
 $mailer = new Mailer($mailTransport);
 $emailService = new EmailService($mailer);
+
 $captcha = new ReCaptcha();
 $rememberMeService = new RememberMeService($rememberTokenModel);
 $imageService = new ImageService();
 
-$articleController = new ArticleController($articleModel, $session, $flash, $imageService);
-$authController = new AuthController($userModel, $rememberMeService, $session, $flash, $captcha);
-$passwordRecoveryController = new PasswordRecoveryController($userModel, $emailService, $flash);
-$profileController = new ProfileController($userModel, $session, $flash);
-$userController = new UserController($userModel, $session, $flash);
+$articleController = new ArticleController($articleModel, $session, $flash, $imageService, $latte);
+$authController = new AuthController($userModel, $rememberMeService, $session, $flash, $captcha, $latte);
+$passwordRecoveryController = new PasswordRecoveryController($userModel, $emailService, $flash, $latte);
+$profileController = new ProfileController($userModel, $session, $flash, $latte);
+$userController = new UserController($userModel, $session, $flash, $latte);
 
 $authMiddleware = new AuthMiddleware($userModel, $rememberMeService, $session);
 

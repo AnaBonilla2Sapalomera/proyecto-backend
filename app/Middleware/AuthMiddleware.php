@@ -20,8 +20,6 @@ class AuthMiddleware
 
     public function handle(): void
     {
-        $GLOBALS['session'] = $this->session;
-
         $this->session->start();
 
         if ($this->session->isLoggedIn()) {
